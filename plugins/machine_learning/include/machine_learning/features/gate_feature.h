@@ -657,6 +657,53 @@ namespace hal
                 const std::vector<StatisticalMoment> m_moments;
             };
 
+            /**
+             * Binary indicator: does any of the gate's output nets feed into at least one
+             * sequential-cone target net whose combinational subgraph exceeded
+             * Context::get_max_boolean_function_input_size()?
+             *
+             * Such oversized target nets are excluded from the Boolean function and Boolean
+             * influence caches, so a gate flagged here contributes to downstream functions that
+             * BooleanInfluence cannot report on. Exposing the flag lets a downstream ML model
+             * distinguish "no downstream influence" from "downstream influence was not computed".
+             *
+             * Non-sequential gates, gates with no output nets, and contexts with no input-size
+             * limit (max == 0) always return 0.
+             *
+             * Legend (width 1): the binary indicator.
+             */
+            class InfluencesOversizedBooleanFunction : public GateFeature
+            {
+            public:
+                InfluencesOversizedBooleanFunction(){};
+
+                Result<std::vector<FEATURE_TYPE>> calculate_feature(Context& ctx, const Gate* g) const override;
+                std::string to_string() const override;
+                std::vector<std::string> get_legend(Context& ctx) const override;
+            };
+
+            /**
+             * Count of distinct oversized sequential-cone target nets the gate influences, i.e.
+             * the number of target nets whose combinational subgraph exceeded
+             * Context::get_max_boolean_function_input_size() and that have at least one of the
+             * gate's output nets in their input set.
+             *
+             * Counts each oversized target net at most once, regardless of how many of the gate's
+             * output nets reach it. Returns 0 for non-sequential gates, gates with no output nets,
+             * and contexts with no input-size limit (max == 0).
+             *
+             * Legend (width 1): the count.
+             */
+            class OversizedBooleanFunctionInfluenceCount : public GateFeature
+            {
+            public:
+                OversizedBooleanFunctionInfluenceCount(){};
+
+                Result<std::vector<FEATURE_TYPE>> calculate_feature(Context& ctx, const Gate* g) const override;
+                std::string to_string() const override;
+                std::vector<std::string> get_legend(Context& ctx) const override;
+            };
+
             // Feature ideas:
             // - number of sequential predecessors/successors (this is somewhat encoded in the neighboring gate types)
             // - number of predecessors/successors

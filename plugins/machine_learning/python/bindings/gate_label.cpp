@@ -867,6 +867,141 @@ Get a string representation of the StateFlipFlop labeler.
 :rtype: str
 )");
 
+        py::class_<machine_learning::gate_label::GroupMembership, machine_learning::gate_label::GateLabel, std::shared_ptr<machine_learning::gate_label::GroupMembership>> py_group_membership(
+            py_gate_label, "GroupMembership", R"(
+Labels flip-flop gates based on membership in named design groups.
+
+Takes a list of lists of group name keys. Each inner list is looked up in the
+design_information section of the metadata JSON; the union of registers inside one
+inner list defines one label dimension. Non-FF gates receive the not_applicable label
+(last dimension). FF gates matching none of the groups receive the no_match label
+(second-to-last dimension).
+
+Example: group_names = [["group_a", "group_b"], ["group_c"]] produces a 4-dimensional
+label [group_a_or_b, group_c, no_match, not_applicable]. A gate in group_a → [1, 0, 0, 0].
+
+Annotations must be loaded first via annotate_from_netlist_metadata().
+)");
+
+        py_group_membership.def(py::init<std::vector<std::vector<std::string>>>(),
+                                py::arg("group_names"),
+                                R"(
+Construct a GroupMembership labeler.
+
+:param list[list[str]] group_names: List of lists of group name keys to look up in
+    design_information. Each inner list merges into one label dimension.
+)");
+
+        py_group_membership.def(
+            "annotate_from_netlist_metadata",
+            [](const machine_learning::gate_label::GroupMembership& self, machine_learning::Context& ctx, Netlist* nl, const std::string& metadata_path) -> std::optional<u32> {
+                auto res = self.annotate_from_netlist_metadata(ctx, nl, metadata_path);
+                if (res.is_ok())
+                {
+                    return res.get();
+                }
+                else
+                {
+                    log_error("python_context", "Error annotating from netlist metadata: {}", res.get_error().get());
+                    return std::nullopt;
+                }
+            },
+            py::arg("ctx"),
+            py::arg("nl"),
+            py::arg("metadata_path"),
+            R"(
+Read group register names from the design metadata file and annotate each FF gate
+whose multi-bit word matches a register in any group.
+
+:param hal_py.machine_learning.Context ctx: The machine learning context (provides multi-bit information).
+:param hal_py.Netlist nl: The netlist whose gates are to be annotated.
+:param str metadata_path: Path to the JSON metadata file.
+:returns: The number of annotated gates on success, None otherwise.
+:rtype: int or None
+)");
+
+        py_group_membership.def(
+            "calculate_label",
+            [](const machine_learning::gate_label::GroupMembership& self, machine_learning::Context& ctx, const Gate* g) -> std::optional<std::vector<u32>> {
+                auto res = self.calculate_label(ctx, g);
+                if (res.is_ok())
+                {
+                    return res.get();
+                }
+                else
+                {
+                    log_error("python_context", "Error calculating label: {}", res.get_error().get());
+                    return std::nullopt;
+                }
+            },
+            py::arg("ctx"),
+            py::arg("g"),
+            R"(
+Calculate the GroupMembership label for a single gate.
+
+:param hal_py.machine_learning.Context ctx: The machine learning context.
+:param hal_py.Gate g: The gate.
+:returns: A list of labels on success, or None otherwise.
+:rtype: list[int] or None
+)");
+
+        py_group_membership.def(
+            "calculate_labels",
+            [](const machine_learning::gate_label::GroupMembership& self, machine_learning::Context& ctx, const std::vector<Gate*>& gates) -> std::optional<std::vector<std::vector<u32>>> {
+                auto res = self.calculate_labels(ctx, gates);
+                if (res.is_ok())
+                {
+                    return res.get();
+                }
+                else
+                {
+                    log_error("python_context", "Error calculating labels: {}", res.get_error().get());
+                    return std::nullopt;
+                }
+            },
+            py::arg("ctx"),
+            py::arg("gates"),
+            R"(
+Calculate GroupMembership labels for multiple gates.
+
+:param hal_py.machine_learning.Context ctx: The machine learning context.
+:param list[hal_py.Gate] gates: The gates to label.
+:returns: A list of label vectors on success, or None otherwise.
+:rtype: list[list[int]] or None
+)");
+
+        py_group_membership.def(
+            "calculate_labels",
+            [](const machine_learning::gate_label::GroupMembership& self, machine_learning::Context& ctx) -> std::optional<std::vector<std::vector<u32>>> {
+                auto res = self.calculate_labels(ctx);
+                if (res.is_ok())
+                {
+                    return res.get();
+                }
+                else
+                {
+                    log_error("python_context", "Error calculating labels: {}", res.get_error().get());
+                    return std::nullopt;
+                }
+            },
+            py::arg("ctx"),
+            R"(
+Calculate GroupMembership labels for all gates in the context.
+
+:param hal_py.machine_learning.Context ctx: The machine learning context.
+:returns: A list of label vectors on success, or None otherwise.
+:rtype: list[list[int]] or None
+)");
+
+        py_group_membership.def("to_string",
+                                &machine_learning::gate_label::GroupMembership::to_string,
+                                R"(
+Get a string representation of the GroupMembership labeler.
+
+:returns: The string representation.
+:rtype: str
+)");
+
             }
         }    // namespace python
     }    // namespace machine_learning

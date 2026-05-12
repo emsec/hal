@@ -1010,6 +1010,106 @@ namespace hal
             :rtype: str
         )");
 
+                // InfluencesOversizedBooleanFunction class
+                py::class_<machine_learning::gate_feature::InfluencesOversizedBooleanFunction, machine_learning::gate_feature::GateFeature> py_influences_oversized_boolean_function(
+                    py_gate_feature, "InfluencesOversizedBooleanFunction", R"(
+            Binary gate feature: does any of the gate's output nets feed into a sequential-cone target net
+            whose combinational subgraph exceeded the configured maximum input size (and therefore had its
+            Boolean function and Boolean influence skipped)?
+
+            Returns 0 for non-sequential gates, gates with no output nets, and contexts with no input-size
+            limit configured (max == 0).
+        )");
+
+                py_influences_oversized_boolean_function.def(py::init<>(), R"(
+            Construct an InfluencesOversizedBooleanFunction gate feature.
+        )");
+
+                py_influences_oversized_boolean_function.def(
+                    "calculate_feature",
+                    [](const machine_learning::gate_feature::InfluencesOversizedBooleanFunction& self, machine_learning::Context& ctx, const Gate* g)
+                        -> std::optional<std::vector<FEATURE_TYPE>> {
+                        auto res = self.calculate_feature(ctx, g);
+                        if (res.is_ok())
+                        {
+                            return res.get();
+                        }
+                        else
+                        {
+                            log_error("python_context", "error encountered while calculating feature:\n{}", res.get_error().get());
+                            return std::nullopt;
+                        }
+                    },
+                    py::arg("feature_context"),
+                    py::arg("gate"),
+                    R"(
+                Calculate the InfluencesOversizedBooleanFunction feature for the given gate in the given feature context.
+
+                :param hal_py.machine_learning.Context feature_context: The feature context.
+                :param hal_py.Gate gate: The gate.
+                :returns: A single-element list containing 1 if the gate influences at least one oversized target net, 0 otherwise; None on error.
+                :rtype: list[float] or None
+            )");
+
+                py_influences_oversized_boolean_function.def("to_string",
+                                                             &machine_learning::gate_feature::InfluencesOversizedBooleanFunction::to_string,
+                                                             R"(
+            Get the string representation of the InfluencesOversizedBooleanFunction gate feature.
+
+            :returns: The string representation.
+            :rtype: str
+        )");
+
+                // OversizedBooleanFunctionInfluenceCount class
+                py::class_<machine_learning::gate_feature::OversizedBooleanFunctionInfluenceCount, machine_learning::gate_feature::GateFeature> py_oversized_boolean_function_influence_count(
+                    py_gate_feature, "OversizedBooleanFunctionInfluenceCount", R"(
+            Gate feature: count of distinct sequential-cone target nets whose combinational subgraph exceeded
+            the configured maximum input size and that have at least one of the gate's output nets in their
+            input set.
+
+            Returns 0 for non-sequential gates, gates with no output nets, and contexts with no input-size
+            limit configured (max == 0).
+        )");
+
+                py_oversized_boolean_function_influence_count.def(py::init<>(), R"(
+            Construct an OversizedBooleanFunctionInfluenceCount gate feature.
+        )");
+
+                py_oversized_boolean_function_influence_count.def(
+                    "calculate_feature",
+                    [](const machine_learning::gate_feature::OversizedBooleanFunctionInfluenceCount& self, machine_learning::Context& ctx, const Gate* g)
+                        -> std::optional<std::vector<FEATURE_TYPE>> {
+                        auto res = self.calculate_feature(ctx, g);
+                        if (res.is_ok())
+                        {
+                            return res.get();
+                        }
+                        else
+                        {
+                            log_error("python_context", "error encountered while calculating feature:\n{}", res.get_error().get());
+                            return std::nullopt;
+                        }
+                    },
+                    py::arg("feature_context"),
+                    py::arg("gate"),
+                    R"(
+                Calculate the OversizedBooleanFunctionInfluenceCount feature for the given gate in the given feature context.
+
+                :param hal_py.machine_learning.Context feature_context: The feature context.
+                :param hal_py.Gate gate: The gate.
+                :returns: A single-element list containing the count of distinct oversized target nets the gate influences; None on error.
+                :rtype: list[float] or None
+            )");
+
+                py_oversized_boolean_function_influence_count.def("to_string",
+                                                                  &machine_learning::gate_feature::OversizedBooleanFunctionInfluenceCount::to_string,
+                                                                  R"(
+            Get the string representation of the OversizedBooleanFunctionInfluenceCount gate feature.
+
+            :returns: The string representation.
+            :rtype: str
+        )");
+
                 // Define build_feature_vecs functions
                 py_gate_feature.def(
                     "build_feature_vecs",

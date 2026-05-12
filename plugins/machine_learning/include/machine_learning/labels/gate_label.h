@@ -505,6 +505,58 @@ namespace hal
                 Result<u32> annotate_from_netlist_metadata(Context& ctx, Netlist* nl, const std::string& metadata_path) const;
             };
 
+            /**
+             * @class GroupMembership
+             * @brief Labels flip-flop gates based on membership in named design groups.
+             *
+             * Takes a list of lists of group name keys. Each inner list is looked up in the
+             * design_information section of the metadata JSON. Non-FF gates receive the
+             * not_applicable label (last dimension). FF gates that match none of the groups receive
+             * the no_match label (second-to-last dimension).
+             *
+             * Example: group_names = [["group_a", "group_b"], ["group_c"]] produces a
+             * 4-dimensional label vector [group_a_or_b, group_c, no_match, not_applicable].
+             * A gate in group_a → [1, 0, 0, 0].
+             *
+             * Annotations must be loaded first via annotate_from_netlist_metadata().
+             */
+            class GroupMembership : public GateLabel
+            {
+            public:
+                /**
+                 * @param[in] group_names - List of lists of group name keys to look up in
+                 *                          design_information. Each inner list merges into one
+                 *                          label dimension; the union of their registers is used.
+                 */
+                explicit GroupMembership(std::vector<std::vector<std::string>> group_names);
+
+                Result<std::vector<u32>> calculate_label(Context& ctx, const Gate* g) const override;
+                Result<std::vector<std::vector<u32>>> calculate_labels(Context& ctx, const std::vector<Gate*>& gates) const override;
+                Result<std::vector<std::vector<u32>>> calculate_labels(Context& ctx) const override;
+                std::string to_string() const override;
+                std::vector<std::string> get_legend(Context& ctx) const override;
+
+                /**
+                 * @brief Read group register names from the design metadata file and annotate
+                 *        each FF gate whose multi-bit word matches a register in any group.
+                 *
+                 * For every group name key, expects design_information.<key> to be an array of
+                 * register name strings. A matching gate is annotated in its data container under
+                 * category "GroupMembership", key = "<dim_index>" (the 0-based index of the outer
+                 * list entry that contains the matching group name).
+                 *
+                 * @param[in] ctx           - The machine learning context (provides multi-bit information).
+                 * @param[in] nl            - The netlist whose gates are to be annotated.
+                 * @param[in] metadata_path - Path to the JSON metadata file.
+                 * @returns The number of annotated gates on success, an error otherwise.
+                 */
+                Result<u32> annotate_from_netlist_metadata(Context& ctx, Netlist* nl, const std::string& metadata_path) const;
+
+            private:
+                std::vector<std::vector<std::string>> m_group_names;
+                std::string m_category;
+            };
+
         }    // namespace gate_label
     }    // namespace machine_learning
 }    // namespace hal

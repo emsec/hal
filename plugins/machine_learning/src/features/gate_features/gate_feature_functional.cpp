@@ -1,7 +1,9 @@
 #include "hal_core/defines.h"
+#include "hal_core/netlist/gate.h"
 #include "hal_core/netlist/net.h"
 #include "machine_learning/features/gate_feature.h"
 
+#include <unordered_set>
 #include <vector>
 
 namespace hal
@@ -52,6 +54,19 @@ namespace hal
                 }
                 const auto* sequential_influenced_nets = sequential_influenced_nets_res.get();
 
+                // The influenced-nets index now includes target nets whose Boolean function was
+                // skipped because its input set exceeded m_max_boolean_function_input_size. Those
+                // nets have no entry in the Boolean-influence cache, so we filter them out here.
+                const auto input_count_res = ctx.get_sequential_subgraph_function_input_count();
+                if (input_count_res.is_error())
+                {
+                    return ERR_APPEND(input_count_res.get_error(),
+                                      "unable to calculate Boolean influence for gate " + g->get_name() + " with ID " + std::to_string(g->get_id())
+                                          + ": failed to get sequential subgraph function input counts from context.");
+                }
+                const auto* input_count_cache = input_count_res.get();
+                const u32 max_input_size      = ctx.get_max_boolean_function_input_size();
+
                 // Build (influenced_net, output_net) pairs so each lookup is scoped to the
                 // output net that actually reaches the influenced net.
                 std::vector<std::pair<Net*, Net*>> influenced_net_output_net_pairs;
@@ -60,14 +75,21 @@ namespace hal
                     const auto influenced_nets_res = sequential_influenced_nets->find(output_net);
                     if (influenced_nets_res == sequential_influenced_nets->end())
                     {
-                        // This output net does not appear in any cached sequential subgraph function —
-                        // either it genuinely drives no sequential inputs, or all downstream subgraphs
-                        // exceeded m_max_boolean_function_input_size and were excluded from the cache.
                         continue;
                     }
 
                     for (Net* influenced_net : influenced_nets_res->second)
                     {
+                        // Skip target nets whose subgraph exceeded the input-size limit; their
+                        // Boolean influence was never computed.
+                        if (max_input_size > 0)
+                        {
+                            const auto count_it = input_count_cache->find(influenced_net);
+                            if (count_it == input_count_cache->end() || count_it->second > max_input_size)
+                            {
+                                continue;
+                            }
+                        }
                         influenced_net_output_net_pairs.emplace_back(influenced_net, output_net);
                     }
                 }
@@ -100,11 +122,15 @@ namespace hal
                     const auto net_influence = it->second.find(output_net);
                     if (net_influence == it->second.end())
                     {
-                        return ERR("unable to calculate Boolean influence for gate " + g->get_name() + " with ID " + std::to_string(g->get_id())
-                                   + ": failed to find Boolean influence for influenced net " + influenced_net->get_name() + " with ID " + std::to_string(influenced_net->get_id())
-                                   + " and output net " + output_net->get_name() + " with ID " + std::to_string(output_net->get_id()) + " in cache.");
+                        // Currently we determine whether a net influences another net based on the existence of a path in the netlist.
+                        // This does not necessarily mean, that the net cannot be simplified out of the influenced net's Boolean function, which would lead to a missing entry in the Boolean influence cache.
+                        // In that case, we treat the influence as 0 instead of erroring out.
+                        influences.push_back(0.0);
                     }
-                    influences.push_back(net_influence->second);
+                    else
+                    {
+                        influences.push_back(net_influence->second);
+                    }
                 }
 
                 // 4. Calculate the requested statistical moments from the collected influences.
@@ -140,6 +166,138 @@ namespace hal
                     legend.push_back("boolean_influence_" + enum_to_string(moment));
                 }
                 return legend;
+            }
+
+            namespace
+            {
+                // Collect the set of distinct oversized target nets the gate's output nets feed into.
+                // Returns std::nullopt without an error when the feature is structurally inapplicable
+                // (non-sequential gate, no output nets, no input-size limit configured) — callers
+                // should then emit 0.
+                Result<std::optional<std::unordered_set<const Net*>>> collect_oversized_influenced_targets(Context& ctx, const Gate* g)
+                {
+                    if (!g->get_type()->has_property(GateTypeProperty::sequential))
+                    {
+                        return OK(std::optional<std::unordered_set<const Net*>>(std::nullopt));
+                    }
+
+                    const u32 max_input_size = ctx.get_max_boolean_function_input_size();
+                    if (max_input_size == 0)
+                    {
+                        return OK(std::optional<std::unordered_set<const Net*>>(std::nullopt));
+                    }
+
+                    std::vector<Net*> output_nets;
+                    for (const auto* ep : g->get_fan_out_endpoints())
+                    {
+                        if (ep->get_pin() == nullptr)
+                        {
+                            continue;
+                        }
+                        if (Net* net = ep->get_net(); net != nullptr)
+                        {
+                            output_nets.push_back(net);
+                        }
+                    }
+                    if (output_nets.empty())
+                    {
+                        return OK(std::optional<std::unordered_set<const Net*>>(std::nullopt));
+                    }
+
+                    const auto influenced_nets_res = ctx.get_sequential_influenced_nets();
+                    if (influenced_nets_res.is_error())
+                    {
+                        return ERR_APPEND(influenced_nets_res.get_error(),
+                                          "unable to collect oversized influenced targets for gate " + g->get_name() + " with ID " + std::to_string(g->get_id())
+                                              + ": failed to get sequential influenced nets from context.");
+                    }
+                    const auto* influenced_nets = influenced_nets_res.get();
+
+                    const auto input_count_res = ctx.get_sequential_subgraph_function_input_count();
+                    if (input_count_res.is_error())
+                    {
+                        return ERR_APPEND(input_count_res.get_error(),
+                                          "unable to collect oversized influenced targets for gate " + g->get_name() + " with ID " + std::to_string(g->get_id())
+                                              + ": failed to get sequential subgraph function input counts from context.");
+                    }
+                    const auto* input_count_cache = input_count_res.get();
+
+                    std::unordered_set<const Net*> oversized_targets;
+                    for (const Net* output_net : output_nets)
+                    {
+                        const auto it = influenced_nets->find(output_net);
+                        if (it == influenced_nets->end())
+                        {
+                            continue;
+                        }
+                        for (const Net* target_net : it->second)
+                        {
+                            const auto count_it = input_count_cache->find(target_net);
+                            if (count_it == input_count_cache->end())
+                            {
+                                continue;
+                            }
+                            if (count_it->second > max_input_size)
+                            {
+                                oversized_targets.insert(target_net);
+                            }
+                        }
+                    }
+
+                    return OK(std::optional<std::unordered_set<const Net*>>(std::move(oversized_targets)));
+                }
+            }    // namespace
+
+            Result<std::vector<FEATURE_TYPE>> InfluencesOversizedBooleanFunction::calculate_feature(Context& ctx, const Gate* g) const
+            {
+                auto res = collect_oversized_influenced_targets(ctx, g);
+                if (res.is_error())
+                {
+                    return ERR_APPEND(res.get_error(), "unable to calculate InfluencesOversizedBooleanFunction for gate " + g->get_name() + " with ID " + std::to_string(g->get_id()) + ".");
+                }
+                const auto& targets = res.get();
+                if (!targets.has_value() || targets->empty())
+                {
+                    return OK(std::vector<FEATURE_TYPE>{FEATURE_TYPE(0)});
+                }
+                return OK(std::vector<FEATURE_TYPE>{FEATURE_TYPE(1)});
+            }
+
+            std::string InfluencesOversizedBooleanFunction::to_string() const
+            {
+                return "InfluencesOversizedBooleanFunction";
+            }
+
+            std::vector<std::string> InfluencesOversizedBooleanFunction::get_legend(Context& ctx) const
+            {
+                UNUSED(ctx);
+                return {"influences_oversized_boolean_function"};
+            }
+
+            Result<std::vector<FEATURE_TYPE>> OversizedBooleanFunctionInfluenceCount::calculate_feature(Context& ctx, const Gate* g) const
+            {
+                auto res = collect_oversized_influenced_targets(ctx, g);
+                if (res.is_error())
+                {
+                    return ERR_APPEND(res.get_error(), "unable to calculate OversizedBooleanFunctionInfluenceCount for gate " + g->get_name() + " with ID " + std::to_string(g->get_id()) + ".");
+                }
+                const auto& targets = res.get();
+                if (!targets.has_value())
+                {
+                    return OK(std::vector<FEATURE_TYPE>{FEATURE_TYPE(0)});
+                }
+                return OK(std::vector<FEATURE_TYPE>{static_cast<FEATURE_TYPE>(targets->size())});
+            }
+
+            std::string OversizedBooleanFunctionInfluenceCount::to_string() const
+            {
+                return "OversizedBooleanFunctionInfluenceCount";
+            }
+
+            std::vector<std::string> OversizedBooleanFunctionInfluenceCount::get_legend(Context& ctx) const
+            {
+                UNUSED(ctx);
+                return {"oversized_boolean_function_influence_count"};
             }
 
         }    // namespace gate_feature

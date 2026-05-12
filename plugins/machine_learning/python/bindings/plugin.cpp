@@ -130,18 +130,26 @@ Prefer gate-name encoding (PinDirection::none, distance 0) if ambiguous; otherwi
 
                 // NetlistFlavor is bound by the netlist_preprocessing module, which need not be imported when this one is,
                 // so the default cannot be a NetlistFlavor value: pybind11 converts default arguments when the binding is defined.
-                py_context.def(py::init([](const Netlist* netlist, const std::optional<netlist_preprocessing::NetlistFlavor>& flavor, const u32 num_threads) {
-                                   return std::make_unique<machine_learning::Context>(netlist, flavor.value_or(netlist_preprocessing::NetlistFlavor::Default), num_threads);
+                py_context.def(py::init([](const Netlist* netlist,
+                                           const std::optional<netlist_preprocessing::NetlistFlavor>& flavor,
+                                           const u32 num_threads,
+                                           const u32 max_boolean_function_input_size) {
+                                   return std::make_unique<machine_learning::Context>(
+                                       netlist, flavor.value_or(netlist_preprocessing::NetlistFlavor::Default), num_threads, max_boolean_function_input_size);
                                }),
                                py::arg("netlist"),
-                               py::arg("flavor")       = py::none(),
-                               py::arg("_num_threads") = 1,
+                               py::arg("flavor")                           = py::none(),
+                               py::arg("_num_threads")                     = 1,
+                               py::arg("max_boolean_function_input_size") = 0,
                                R"(
-Construct a Context object with the given netlist, netlist flavor, and number of threads.
+Construct a Context object with the given netlist, netlist flavor, number of threads, and Boolean
+function input-size limit.
 
 :param hal_py.Netlist netlist: The netlist.
 :param hal_plugins.netlist_preprocessing.NetlistFlavor flavor: Netlist flavor (affects multi-bit processing policy). Defaults to ``NetlistFlavor.Default``.
 :param int _num_threads: The number of threads. Defaults to 1.
+:param int max_boolean_function_input_size: Maximum subgraph input count above which a target net's
+    Boolean function (and Boolean influence) is skipped. 0 means no limit. Defaults to 0.
 )");
 
                 // get_sequential_abstraction returns a Result<NetlistAbstraction*>
@@ -294,6 +302,16 @@ Get the multi-bit processing policy derived from the configured netlist flavor.
 
 :returns: The policy used for multi-bit processing.
 :rtype: machine_learning.MultiBitProcessingPolicy
+)");
+
+                py_context.def("get_max_boolean_function_input_size",
+                               &machine_learning::Context::get_max_boolean_function_input_size,
+                               R"(
+Get the maximum subgraph input count above which a target net's Boolean function (and Boolean
+influence) is skipped. 0 means no limit.
+
+:returns: The configured limit.
+:rtype: int
 )");
 
                 // Bindings for NetlistGraph

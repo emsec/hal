@@ -774,6 +774,224 @@ namespace hal
                 return {"state_flip_flop", "non_state_flip_flop", "not_applicable"};
             }
 
+            // -----------------------------------------------------------------------
+            // GroupMembership
+            // -----------------------------------------------------------------------
+
+            GroupMembership::GroupMembership(std::vector<std::vector<std::string>> group_names) : m_group_names(std::move(group_names))
+            {
+                m_category = to_string();
+            }
+
+            Result<u32> GroupMembership::annotate_from_netlist_metadata(Context& ctx, Netlist* nl, const std::string& metadata_path) const
+            {
+                std::ifstream file(metadata_path);
+                if (!file.is_open())
+                {
+                    return ERR("cannot open metadata file at path: " + metadata_path);
+                }
+
+                nlohmann::json j;
+                try
+                {
+                    file >> j;
+                }
+                catch (const std::exception& e)
+                {
+                    return ERR("failed to parse JSON metadata at '" + metadata_path + "': " + std::string(e.what()));
+                }
+
+                const std::string ROOT_KEY = "design_information";
+
+                if (!j.contains(ROOT_KEY))
+                {
+                    return ERR("metadata JSON does not contain the key '" + ROOT_KEY + "'");
+                }
+
+                const auto& design_information = j[ROOT_KEY];
+                if (!design_information.is_object())
+                {
+                    return ERR("metadata JSON key '" + ROOT_KEY + "' does not contain an object");
+                }
+
+                // For each outer-list index, collect the union of all register names referenced by the inner group name keys.
+                std::vector<std::vector<std::string>> dim_registers(m_group_names.size());
+
+                for (u32 dim = 0; dim < m_group_names.size(); ++dim)
+                {
+                    for (const auto& group_name : m_group_names[dim])
+                    {
+                        if (!design_information.contains(group_name))
+                        {
+                            return ERR("metadata JSON does not contain the key path '" + ROOT_KEY + "." + group_name + "'");
+                        }
+
+                        const auto& reg_list = design_information[group_name];
+                        if (!reg_list.is_array())
+                        {
+                            return ERR("metadata JSON key '" + ROOT_KEY + "." + group_name + "' is not an array");
+                        }
+
+                        for (const auto& reg : reg_list)
+                        {
+                            if (!reg.is_string())
+                            {
+                                return ERR("metadata JSON key '" + ROOT_KEY + "." + group_name + "' contains a non-string element");
+                            }
+                            dim_registers[dim].push_back(reg.get<std::string>());
+                        }
+                    }
+                }
+
+                const auto& mbi = ctx.get_multi_bit_information();
+                u32 annotated_count    = 0;
+
+                for (Gate* g : nl->get_gates([](const Gate* g) { return g->get_type()->has_property(GateTypeProperty::ff); }))
+                {
+                    const auto word_it = mbi.gate_to_words.find(g);
+                    if (word_it == mbi.gate_to_words.end())
+                    {
+                        continue;
+                    }
+
+                    for (u32 dim = 0; dim < m_group_names.size(); ++dim)
+                    {
+                        bool matches = false;
+                        for (const auto& word : word_it->second)
+                        {
+                            const auto& word_name = std::get<0>(word);
+                            for (const auto& reg_name : dim_registers[dim])
+                            {
+                                if (word_name.find(reg_name) != std::string::npos)
+                                {
+                                    matches = true;
+                                    break;
+                                }
+                            }
+                            if (matches)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (matches)
+                        {
+                            const std::string dim_key = std::to_string(dim);
+                            if (!g->set_data(CATEGORY, dim_key, "boolean", "true"))
+                            {
+                                return ERR("failed to annotate gate '" + g->get_name() + "' (ID " + std::to_string(g->get_id()) + ") for dimension " + dim_key);
+                            }
+                            annotated_count++;
+                        }
+                    }
+                }
+
+                return OK(annotated_count);
+            }
+
+            Result<std::vector<u32>> GroupMembership::calculate_label(Context& ctx, const Gate* g) const
+            {
+                UNUSED(ctx);
+
+                const u32 n_dims = static_cast<u32>(m_group_names.size());
+                // Layout: [dim_0, ..., dim_{n-1}, no_match, not_applicable]
+                const u32 vec_size = n_dims + 2;
+
+                if (!g->get_type()->has_property(GateTypeProperty::ff))
+                {
+                    std::vector<u32> na(vec_size, 0);
+                    na[vec_size - 1] = 1;
+                    return OK(na);
+                }
+
+                std::vector<u32> v(vec_size, 0);
+                bool any_match = false;
+
+                for (u32 dim = 0; dim < n_dims; ++dim)
+                {
+                    const std::string dim_key = std::to_string(dim);
+                    if (g->has_data(CATEGORY, dim_key))
+                    {
+                        const auto [type, value] = g->get_data(CATEGORY, dim_key);
+                        if (value == "true")
+                        {
+                            v[dim]    = 1;
+                            any_match = true;
+                        }
+                    }
+                }
+
+                if (!any_match)
+                {
+                    v[n_dims] = 1;    // no_match
+                }
+
+                return OK(v);
+            }
+
+            Result<std::vector<std::vector<u32>>> GroupMembership::calculate_labels(Context& ctx, const std::vector<Gate*>& gates) const
+            {
+                std::vector<std::vector<u32>> labels;
+                labels.reserve(gates.size());
+
+                for (const auto& g : gates)
+                {
+                    const auto new_label = calculate_label(ctx, g);
+                    if (new_label.is_error())
+                    {
+                        return ERR_APPEND(new_label.get_error(), "cannot calculate label for gate " + g->get_name() + " with ID " + std::to_string(g->get_id()));
+                    }
+                    labels.push_back(new_label.get());
+                }
+
+                return OK(labels);
+            }
+
+            Result<std::vector<std::vector<u32>>> GroupMembership::calculate_labels(Context& ctx) const
+            {
+                const auto labels = calculate_labels(ctx, ctx.get_gates());
+                if (labels.is_error())
+                {
+                    return ERR_APPEND(labels.get_error(), "failed to calculate labels");
+                }
+                return OK(labels.get());
+            }
+
+            std::string GroupMembership::to_string() const
+            {
+                std::vector<std::string> outer_parts;
+                for (const auto& inner : m_group_names)
+                {
+                    outer_parts.push_back(utils::join("_", inner.begin(), inner.end(), [](const std::string& s) { return s; }));
+                }
+                return "GroupMembership(" + utils::join("__", outer_parts.begin(), outer_parts.end(), [](const std::string& s) { return s; }) + ")";
+            }
+
+            std::vector<std::string> GroupMembership::get_legend(Context& ctx) const
+            {
+                UNUSED(ctx);
+                std::vector<std::string> legend;
+                legend.reserve(m_group_names.size() + 2);
+
+                for (const auto& inner : m_group_names)
+                {
+                    std::string name;
+                    for (u32 j = 0; j < inner.size(); ++j)
+                    {
+                        if (j > 0)
+                        {
+                            name += "_or_";
+                        }
+                        name += inner[j];
+                    }
+                    legend.push_back(std::move(name));
+                }
+
+                legend.push_back("no_match");
+                legend.push_back("not_applicable");
+                return legend;
+            }
+
         }    // namespace gate_label
     }    // namespace machine_learning
 }    // namespace hal

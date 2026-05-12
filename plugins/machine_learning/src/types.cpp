@@ -967,7 +967,7 @@ namespace hal
             return m_gate_pin_indices.at(gt).at(gp);
         }
 
-        const Result<std::unordered_map<const Net*, u32>*> Context::get_sequential_subgraph_function_inputs()
+        const Result<std::unordered_map<const Net*, std::vector<const Net*>>*> Context::get_sequential_subgraph_function_inputs()
         {
             std::lock_guard<std::mutex> lock(m_functional_mutex);
 
@@ -1010,7 +1010,7 @@ namespace hal
             target_nets.erase(std::unique(target_nets.begin(), target_nets.end()), target_nets.end());
 
             SubgraphNetlistDecorator subgraph_dec(*nl);
-            auto new_cache = std::make_shared<std::unordered_map<const Net*, u32>>();
+            auto new_cache = std::make_shared<std::unordered_map<const Net*, std::vector<const Net*>>>();
 
             for (Net* net : target_nets)
             {
@@ -1020,22 +1020,51 @@ namespace hal
                     return ERR_APPEND(inputs_res.get_error(),
                                       "get_sequential_subgraph_function_inputs: failed to get inputs for net '" + net->get_name() + "' (ID " + std::to_string(net->get_id()) + ")");
                 }
-                new_cache->emplace(net, static_cast<u32>(inputs_res.get().size()));
+                const auto& inputs = inputs_res.get();
+                new_cache->emplace(net, std::vector<const Net*>(inputs.begin(), inputs.end()));
             }
 
             m_sequential_subgraph_function_inputs_cache = std::move(new_cache);
             return OK(m_sequential_subgraph_function_inputs_cache.get());
         }
 
-        const Result<std::unordered_map<const Net*, z3::expr>*> Context::get_sequential_subgraph_functions()
+        const Result<std::unordered_map<const Net*, u32>*> Context::get_sequential_subgraph_function_input_count()
         {
-            // Ensure input counts are available first (acquires and releases m_functional_mutex).
+            // Build the inputs cache first (acquires and releases m_functional_mutex).
             auto inputs_result = get_sequential_subgraph_function_inputs();
             if (inputs_result.is_error())
             {
-                return ERR_APPEND(inputs_result.get_error(), "get_sequential_subgraph_functions: failed to get subgraph function inputs");
+                return ERR_APPEND(inputs_result.get_error(), "get_sequential_subgraph_function_input_count: failed to get subgraph function inputs");
             }
             const auto* inputs_cache = inputs_result.get();
+
+            std::lock_guard<std::mutex> lock(m_functional_mutex);
+
+            if (m_sequential_subgraph_function_input_count_cache)
+            {
+                return OK(m_sequential_subgraph_function_input_count_cache.get());
+            }
+
+            auto new_cache = std::make_shared<std::unordered_map<const Net*, u32>>();
+            new_cache->reserve(inputs_cache->size());
+            for (const auto& [net, inputs] : *inputs_cache)
+            {
+                new_cache->emplace(net, static_cast<u32>(inputs.size()));
+            }
+
+            m_sequential_subgraph_function_input_count_cache = std::move(new_cache);
+            return OK(m_sequential_subgraph_function_input_count_cache.get());
+        }
+
+        const Result<std::unordered_map<const Net*, z3::expr>*> Context::get_sequential_subgraph_functions()
+        {
+            // Ensure input counts are available first (acquires and releases m_functional_mutex).
+            auto input_count_result = get_sequential_subgraph_function_input_count();
+            if (input_count_result.is_error())
+            {
+                return ERR_APPEND(input_count_result.get_error(), "get_sequential_subgraph_functions: failed to get subgraph function input counts");
+            }
+            const auto* input_count_cache = input_count_result.get();
 
             std::lock_guard<std::mutex> lock(m_functional_mutex);
 
@@ -1083,8 +1112,8 @@ namespace hal
                 std::vector<Net*> filtered_nets;
                 for (Net* net : target_nets)
                 {
-                    const auto it = inputs_cache->find(net);
-                    if (it == inputs_cache->end())
+                    const auto it = input_count_cache->find(net);
+                    if (it == input_count_cache->end())
                     {
                         return ERR("get_sequential_subgraph_functions: missing input count for net '" + net->get_name() + "' (ID " + std::to_string(net->get_id()) + ")");
                     }
@@ -1164,13 +1193,14 @@ namespace hal
 
         const Result<std::unordered_map<const Net*, std::vector<Net*>>*> Context::get_sequential_influenced_nets()
         {
-            // Ensure boolean influences are available first (handles its own locking chain).
-            auto bi_result = get_sequential_boolean_influences();
-            if (bi_result.is_error())
+            // Build the reverse index from the full input-net collection so that target nets whose
+            // Boolean function was skipped (oversized) still contribute their inputs here.
+            auto inputs_result = get_sequential_subgraph_function_inputs();
+            if (inputs_result.is_error())
             {
-                return ERR_APPEND(bi_result.get_error(), "get_sequential_influenced_net: failed to get boolean influences");
+                return ERR_APPEND(inputs_result.get_error(), "get_sequential_influenced_nets: failed to get subgraph function inputs");
             }
-            const auto* influence_cache = bi_result.get();
+            const auto* inputs_cache = inputs_result.get();
 
             std::lock_guard<std::mutex> lock(m_functional_mutex);
 
@@ -1181,11 +1211,11 @@ namespace hal
 
             auto new_cache = std::make_shared<std::unordered_map<const Net*, std::vector<Net*>>>();
 
-            for (const auto& [dpin_net, influence_map] : *influence_cache)
+            for (const auto& [dpin_net, input_nets] : *inputs_cache)
             {
-                for (const auto& [net, _influence] : influence_map)
+                for (const Net* input_net : input_nets)
                 {
-                    (*new_cache)[net].push_back(const_cast<Net*>(dpin_net));
+                    (*new_cache)[input_net].push_back(const_cast<Net*>(dpin_net));
                 }
             }
 

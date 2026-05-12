@@ -253,12 +253,29 @@ namespace hal
             const MultiBitInformation& get_multi_bit_information();
 
             /**
-             * @brief Compute (once) the combinational subgraph function inputs for every sequential gate in the netlist as well as all global output nets.  Clock, ground, and power pins are excluded.
-             * The result is cached; repeated calls return the cached pointer instantly.
-             * 
-             * @returns Pointer to the cache (sequential gate input net → input nets) on success, an error otherwise.
+             * @brief Compute (once) the combinational subgraph function inputs for every sequential gate input net in the netlist as well as all global output nets. Clock, ground, and power pins are excluded.
+             *
+             * For each target net, the cached entry is the full set of input nets driving its combinational
+             * subgraph function. Use get_sequential_subgraph_function_input_count() if only the cardinality
+             * is needed. Unlike get_sequential_subgraph_functions(), this cache is NOT filtered by
+             * m_max_boolean_function_input_size — every target net is present, including those whose
+             * Boolean function is too large to be computed.
+             *
+             * @returns Pointer to the cache (target net → input nets of its subgraph function) on success, an error otherwise.
              */
-            const Result<std::unordered_map<const Net*, u32>*> get_sequential_subgraph_function_inputs();
+            const Result<std::unordered_map<const Net*, std::vector<const Net*>>*> get_sequential_subgraph_function_inputs();
+
+            /**
+             * @brief Convenience wrapper around get_sequential_subgraph_function_inputs() that exposes
+             * only the input-net count per target net.
+             *
+             * Mirrors get_sequential_subgraph_function_inputs() exactly in coverage (no size filtering).
+             * Used internally to decide which target nets to skip when building the Boolean function
+             * and Boolean influence caches.
+             *
+             * @returns Pointer to the cache (target net → input net count) on success, an error otherwise.
+             */
+            const Result<std::unordered_map<const Net*, u32>*> get_sequential_subgraph_function_input_count();
 
             /**
              * Compute (once) the z3 combinational subgraph function for every input net of every
@@ -281,12 +298,12 @@ namespace hal
 
             /**
              * Compute (once) the reverse influence index for all sequential gates.
-             * Calls get_sequential_boolean_influences() internally, converts variable names back to Net*
-             * via BooleanFunctionNetDecorator, and builds a map:
-             *   source_net  →  list of input nets whose Boolean function the source net appears in.
-             * The result is cached; repeated calls return the cached pointer instantly.
+             * Built from get_sequential_subgraph_function_inputs(), so it includes every target net's
+             * subgraph inputs regardless of whether the Boolean function itself was computed: a source
+             * net appears here as long as it is an input to the combinational cone of some target net,
+             * even when that target's Boolean influence was skipped due to m_max_boolean_function_input_size.
              *
-             * @returns Pointer to the cache (source net → influenced D-pin nets) on success, an error otherwise.
+             * @returns Pointer to the cache (source net → influenced target nets) on success, an error otherwise.
              */
             const Result<std::unordered_map<const Net*, std::vector<Net*>>*> get_sequential_influenced_nets();
 
@@ -321,6 +338,16 @@ namespace hal
                 return m_mbi_policy;
             }
 
+            /**
+             * Maximum subgraph input count above which a target net's Boolean function (and Boolean
+             * influence) is skipped. 0 means no limit. Features that quantify "how many functions
+             * were skipped" rely on this threshold.
+             */
+            u32 get_max_boolean_function_input_size() const
+            {
+                return m_max_boolean_function_input_size;
+            }
+
             const Netlist* nl;     /**< Non-owning pointer to the netlist this context wraps. */
             const u32 num_threads; /**< Parallelism hint for feature/label computations. */
 
@@ -346,7 +373,8 @@ namespace hal
             // Boolean / z3 caches. z3::context is not thread-safe, so every read and write of
             // any of the four caches below is serialized via m_functional_mutex.
             std::shared_ptr<z3::context> m_z3_ctx{nullptr};
-            std::shared_ptr<std::unordered_map<const Net*, u32>> m_sequential_subgraph_function_inputs_cache{nullptr};
+            std::shared_ptr<std::unordered_map<const Net*, std::vector<const Net*>>> m_sequential_subgraph_function_inputs_cache{nullptr};
+            std::shared_ptr<std::unordered_map<const Net*, u32>> m_sequential_subgraph_function_input_count_cache{nullptr};
             std::shared_ptr<std::unordered_map<const Net*, z3::expr>> m_sequential_subgraph_function_cache{nullptr};
             std::shared_ptr<std::unordered_map<const Net*, std::unordered_map<Net*, double>>> m_sequential_boolean_influence_cache{nullptr};
             std::shared_ptr<std::unordered_map<const Net*, std::vector<Net*>>> m_sequential_influenced_nets_cache{nullptr};
