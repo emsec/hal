@@ -27,7 +27,7 @@
   <td id="projectlogo"><img alt="Logo" src="hal_icon.png"/></td>
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">HAL
-   &#160;<span id="projectnumber">v4.5.0-304-g65f13a2ef</span>
+   &#160;<span id="projectnumber">v4.5.0-305-ge937513dc</span>
    </div>
    <div id="projectbrief">The Hardware Analyzer - a comprehensive reverse engineering and manipulation framework for gate-level netlists.</div>
   </td>
@@ -741,162 +741,207 @@ $(document).ready(function(){initNavTree('dataflow__analysis_2src_2api_2result_8
 <div class="line"><a name="l00651"></a><span class="lineno">  651</span>&#160;            std::unordered_set&lt;u32&gt; group_ids_set(group_ids.begin(), group_ids.end());</div>
 <div class="line"><a name="l00652"></a><span class="lineno">  652</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">auto</span> group_id : group_ids_set)</div>
 <div class="line"><a name="l00653"></a><span class="lineno">  653</span>&#160;            {</div>
-<div class="line"><a name="l00654"></a><span class="lineno">  654</span>&#160;                <span class="comment">// new group</span></div>
-<div class="line"><a name="l00655"></a><span class="lineno">  655</span>&#160;                <span class="keyword">auto</span>&amp; gates_at_i = this-&gt;m_gates_of_group.at(group_id);</div>
-<div class="line"><a name="l00656"></a><span class="lineno">  656</span>&#160;                this-&gt;m_gates_of_group[target_group_id].insert(gates_at_i.begin(), gates_at_i.end());</div>
-<div class="line"><a name="l00657"></a><span class="lineno">  657</span>&#160;                this-&gt;m_gates_of_group.erase(group_id);</div>
-<div class="line"><a name="l00658"></a><span class="lineno">  658</span>&#160; </div>
-<div class="line"><a name="l00659"></a><span class="lineno">  659</span>&#160;                std::for_each(gates_at_i.begin(), gates_at_i.end(), [<span class="keyword">this</span>, target_group_id](<span class="keyword">const</span> <a class="code" href="classhal_1_1_gate.html">Gate</a>* g) { this-&gt;m_parent_group_of_gate.at(g) = target_group_id; });</div>
-<div class="line"><a name="l00660"></a><span class="lineno">  660</span>&#160; </div>
-<div class="line"><a name="l00661"></a><span class="lineno">  661</span>&#160;                <span class="comment">// signals</span></div>
-<div class="line"><a name="l00662"></a><span class="lineno">  662</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> signals_it = this-&gt;m_group_signals.find(group_id); signals_it != this-&gt;m_group_signals.end())</div>
-<div class="line"><a name="l00663"></a><span class="lineno">  663</span>&#160;                {</div>
-<div class="line"><a name="l00664"></a><span class="lineno">  664</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; signals_of_type : std::get&lt;1&gt;(*signals_it))</div>
-<div class="line"><a name="l00665"></a><span class="lineno">  665</span>&#160;                    {</div>
-<div class="line"><a name="l00666"></a><span class="lineno">  666</span>&#160;                        <span class="keyword">auto</span>&amp; signals = std::get&lt;1&gt;(signals_of_type);</div>
-<div class="line"><a name="l00667"></a><span class="lineno">  667</span>&#160;                        this-&gt;m_group_signals[target_group_id][signals_of_type.first].insert(signals.begin(), signals.end());</div>
-<div class="line"><a name="l00668"></a><span class="lineno">  668</span>&#160;                    }</div>
-<div class="line"><a name="l00669"></a><span class="lineno">  669</span>&#160;                    this-&gt;m_group_signals.erase(signals_it);</div>
-<div class="line"><a name="l00670"></a><span class="lineno">  670</span>&#160;                }</div>
-<div class="line"><a name="l00671"></a><span class="lineno">  671</span>&#160; </div>
-<div class="line"><a name="l00672"></a><span class="lineno">  672</span>&#160;                <span class="comment">// successors / predecessors</span></div>
-<div class="line"><a name="l00673"></a><span class="lineno">  673</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_it = this-&gt;m_group_successors.find(group_id); suc_it != this-&gt;m_group_successors.end())</div>
-<div class="line"><a name="l00674"></a><span class="lineno">  674</span>&#160;                {</div>
-<div class="line"><a name="l00675"></a><span class="lineno">  675</span>&#160;                    <span class="keyword">auto</span>&amp; target_suc_ids = this-&gt;m_group_successors[target_group_id];</div>
-<div class="line"><a name="l00676"></a><span class="lineno">  676</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">auto</span> suc_id : std::get&lt;1&gt;(*suc_it))</div>
-<div class="line"><a name="l00677"></a><span class="lineno">  677</span>&#160;                    {</div>
-<div class="line"><a name="l00678"></a><span class="lineno">  678</span>&#160;                        <span class="keyword">auto</span>&amp; pred_ids = this-&gt;m_group_predecessors.at(suc_id);</div>
-<div class="line"><a name="l00679"></a><span class="lineno">  679</span>&#160;                        pred_ids.insert(target_group_id);</div>
-<div class="line"><a name="l00680"></a><span class="lineno">  680</span>&#160;                        target_suc_ids.insert(suc_id);</div>
-<div class="line"><a name="l00681"></a><span class="lineno">  681</span>&#160;                        pred_ids.erase(group_id);</div>
-<div class="line"><a name="l00682"></a><span class="lineno">  682</span>&#160;                    }</div>
-<div class="line"><a name="l00683"></a><span class="lineno">  683</span>&#160;                }</div>
-<div class="line"><a name="l00684"></a><span class="lineno">  684</span>&#160; </div>
-<div class="line"><a name="l00685"></a><span class="lineno">  685</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_it = this-&gt;m_group_predecessors.find(group_id); pred_it != this-&gt;m_group_predecessors.end())</div>
-<div class="line"><a name="l00686"></a><span class="lineno">  686</span>&#160;                {</div>
-<div class="line"><a name="l00687"></a><span class="lineno">  687</span>&#160;                    <span class="keyword">auto</span>&amp; target_pred_ids = this-&gt;m_group_predecessors[target_group_id];</div>
-<div class="line"><a name="l00688"></a><span class="lineno">  688</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">auto</span> pred_id : std::get&lt;1&gt;(*pred_it))</div>
-<div class="line"><a name="l00689"></a><span class="lineno">  689</span>&#160;                    {</div>
-<div class="line"><a name="l00690"></a><span class="lineno">  690</span>&#160;                        <span class="keyword">auto</span>&amp; suc_ids = this-&gt;m_group_successors.at(pred_id);</div>
-<div class="line"><a name="l00691"></a><span class="lineno">  691</span>&#160;                        suc_ids.insert(target_group_id);</div>
-<div class="line"><a name="l00692"></a><span class="lineno">  692</span>&#160;                        target_pred_ids.insert(pred_id);</div>
-<div class="line"><a name="l00693"></a><span class="lineno">  693</span>&#160;                        suc_ids.erase(group_id);</div>
-<div class="line"><a name="l00694"></a><span class="lineno">  694</span>&#160;                    }</div>
-<div class="line"><a name="l00695"></a><span class="lineno">  695</span>&#160;                }</div>
-<div class="line"><a name="l00696"></a><span class="lineno">  696</span>&#160; </div>
-<div class="line"><a name="l00697"></a><span class="lineno">  697</span>&#160;                this-&gt;m_group_successors.erase(group_id);</div>
-<div class="line"><a name="l00698"></a><span class="lineno">  698</span>&#160;                this-&gt;m_group_predecessors.erase(group_id);</div>
-<div class="line"><a name="l00699"></a><span class="lineno">  699</span>&#160;            }</div>
+<div class="line"><a name="l00654"></a><span class="lineno">  654</span>&#160;                <span class="comment">// new group: reassign the gates before erasing the old group, as erasing it destroys its gate set</span></div>
+<div class="line"><a name="l00655"></a><span class="lineno">  655</span>&#160;                <span class="keyword">const</span> <span class="keyword">auto</span>&amp; gates_of_group = this-&gt;m_gates_of_group.at(group_id);</div>
+<div class="line"><a name="l00656"></a><span class="lineno">  656</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <a class="code" href="classhal_1_1_gate.html">Gate</a>* g : gates_of_group)</div>
+<div class="line"><a name="l00657"></a><span class="lineno">  657</span>&#160;                {</div>
+<div class="line"><a name="l00658"></a><span class="lineno">  658</span>&#160;                    this-&gt;m_parent_group_of_gate.at(g) = target_group_id;</div>
+<div class="line"><a name="l00659"></a><span class="lineno">  659</span>&#160;                }</div>
+<div class="line"><a name="l00660"></a><span class="lineno">  660</span>&#160;                this-&gt;m_gates_of_group[target_group_id].insert(gates_of_group.begin(), gates_of_group.end());</div>
+<div class="line"><a name="l00661"></a><span class="lineno">  661</span>&#160;                this-&gt;m_gates_of_group.erase(group_id);</div>
+<div class="line"><a name="l00662"></a><span class="lineno">  662</span>&#160; </div>
+<div class="line"><a name="l00663"></a><span class="lineno">  663</span>&#160;                <span class="comment">// signals: move them out and erase the old entry first, as inserting the target group may rehash the map and invalidate signals_it</span></div>
+<div class="line"><a name="l00664"></a><span class="lineno">  664</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> signals_it = this-&gt;m_group_signals.find(group_id); signals_it != this-&gt;m_group_signals.end())</div>
+<div class="line"><a name="l00665"></a><span class="lineno">  665</span>&#160;                {</div>
+<div class="line"><a name="l00666"></a><span class="lineno">  666</span>&#160;                    <span class="keyword">const</span> <span class="keyword">auto</span> signals_of_group = std::move(signals_it-&gt;second);</div>
+<div class="line"><a name="l00667"></a><span class="lineno">  667</span>&#160;                    this-&gt;m_group_signals.erase(signals_it);</div>
+<div class="line"><a name="l00668"></a><span class="lineno">  668</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; [<a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a>, signals] : signals_of_group)</div>
+<div class="line"><a name="l00669"></a><span class="lineno">  669</span>&#160;                    {</div>
+<div class="line"><a name="l00670"></a><span class="lineno">  670</span>&#160;                        this-&gt;m_group_signals[target_group_id][<a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a>].insert(signals.begin(), signals.end());</div>
+<div class="line"><a name="l00671"></a><span class="lineno">  671</span>&#160;                    }</div>
+<div class="line"><a name="l00672"></a><span class="lineno">  672</span>&#160;                }</div>
+<div class="line"><a name="l00673"></a><span class="lineno">  673</span>&#160; </div>
+<div class="line"><a name="l00674"></a><span class="lineno">  674</span>&#160;                <span class="comment">// successors / predecessors: iterate copies, as inserting the target group may rehash the maps and invalidate suc_it and pred_it</span></div>
+<div class="line"><a name="l00675"></a><span class="lineno">  675</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_it = this-&gt;m_group_successors.find(group_id); suc_it != this-&gt;m_group_successors.end())</div>
+<div class="line"><a name="l00676"></a><span class="lineno">  676</span>&#160;                {</div>
+<div class="line"><a name="l00677"></a><span class="lineno">  677</span>&#160;                    <span class="keyword">const</span> <span class="keyword">auto</span> suc_ids_of_group = suc_it-&gt;second;</div>
+<div class="line"><a name="l00678"></a><span class="lineno">  678</span>&#160;                    <span class="keyword">auto</span>&amp; target_suc_ids        = this-&gt;m_group_successors[target_group_id];</div>
+<div class="line"><a name="l00679"></a><span class="lineno">  679</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">auto</span> suc_id : suc_ids_of_group)</div>
+<div class="line"><a name="l00680"></a><span class="lineno">  680</span>&#160;                    {</div>
+<div class="line"><a name="l00681"></a><span class="lineno">  681</span>&#160;                        <span class="keyword">auto</span>&amp; pred_ids = this-&gt;m_group_predecessors.at(suc_id);</div>
+<div class="line"><a name="l00682"></a><span class="lineno">  682</span>&#160;                        pred_ids.insert(target_group_id);</div>
+<div class="line"><a name="l00683"></a><span class="lineno">  683</span>&#160;                        target_suc_ids.insert(suc_id);</div>
+<div class="line"><a name="l00684"></a><span class="lineno">  684</span>&#160;                        pred_ids.erase(group_id);</div>
+<div class="line"><a name="l00685"></a><span class="lineno">  685</span>&#160;                    }</div>
+<div class="line"><a name="l00686"></a><span class="lineno">  686</span>&#160;                }</div>
+<div class="line"><a name="l00687"></a><span class="lineno">  687</span>&#160; </div>
+<div class="line"><a name="l00688"></a><span class="lineno">  688</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_it = this-&gt;m_group_predecessors.find(group_id); pred_it != this-&gt;m_group_predecessors.end())</div>
+<div class="line"><a name="l00689"></a><span class="lineno">  689</span>&#160;                {</div>
+<div class="line"><a name="l00690"></a><span class="lineno">  690</span>&#160;                    <span class="keyword">const</span> <span class="keyword">auto</span> pred_ids_of_group = pred_it-&gt;second;</div>
+<div class="line"><a name="l00691"></a><span class="lineno">  691</span>&#160;                    <span class="keyword">auto</span>&amp; target_pred_ids        = this-&gt;m_group_predecessors[target_group_id];</div>
+<div class="line"><a name="l00692"></a><span class="lineno">  692</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">auto</span> pred_id : pred_ids_of_group)</div>
+<div class="line"><a name="l00693"></a><span class="lineno">  693</span>&#160;                    {</div>
+<div class="line"><a name="l00694"></a><span class="lineno">  694</span>&#160;                        <span class="keyword">auto</span>&amp; suc_ids = this-&gt;m_group_successors.at(pred_id);</div>
+<div class="line"><a name="l00695"></a><span class="lineno">  695</span>&#160;                        suc_ids.insert(target_group_id);</div>
+<div class="line"><a name="l00696"></a><span class="lineno">  696</span>&#160;                        target_pred_ids.insert(pred_id);</div>
+<div class="line"><a name="l00697"></a><span class="lineno">  697</span>&#160;                        suc_ids.erase(group_id);</div>
+<div class="line"><a name="l00698"></a><span class="lineno">  698</span>&#160;                    }</div>
+<div class="line"><a name="l00699"></a><span class="lineno">  699</span>&#160;                }</div>
 <div class="line"><a name="l00700"></a><span class="lineno">  700</span>&#160; </div>
-<div class="line"><a name="l00701"></a><span class="lineno">  701</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a5ad667153a89697b109f5b8e64da7fe7">OK</a>(target_group_id);</div>
-<div class="line"><a name="l00702"></a><span class="lineno">  702</span>&#160;        }</div>
-<div class="line"><a name="l00703"></a><span class="lineno">  703</span>&#160; </div>
-<div class="line"><a name="l00704"></a><span class="lineno"><a class="line" href="classhal_1_1dataflow_1_1_result.html#a2f81cf8236ae5a637885ec44be0a0409">  704</a></span>&#160;        <a class="code" href="classhal_1_1_result.html">hal::Result&lt;std::vector&lt;u32&gt;</a>&gt; <a class="code" href="classhal_1_1dataflow_1_1_result.html#a2f81cf8236ae5a637885ec44be0a0409">dataflow::Result::split_group</a>(<a class="code" href="defines_8h.html#a70c1fcc1a4e96af8f6580f708657cd41">u32</a> group_id, <span class="keyword">const</span> std::vector&lt;std::unordered_set&lt;Gate*&gt;&gt;&amp; new_groups)</div>
-<div class="line"><a name="l00705"></a><span class="lineno">  705</span>&#160;        {</div>
-<div class="line"><a name="l00706"></a><span class="lineno">  706</span>&#160;            <span class="keywordflow">if</span> (new_groups.empty())</div>
-<div class="line"><a name="l00707"></a><span class="lineno">  707</span>&#160;            {</div>
-<div class="line"><a name="l00708"></a><span class="lineno">  708</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;no gates provided to define splits.&quot;</span>);</div>
-<div class="line"><a name="l00709"></a><span class="lineno">  709</span>&#160;            }</div>
-<div class="line"><a name="l00710"></a><span class="lineno">  710</span>&#160; </div>
-<div class="line"><a name="l00711"></a><span class="lineno">  711</span>&#160;            <span class="keyword">const</span> <span class="keyword">auto</span> group_it = this-&gt;m_gates_of_group.find(group_id);</div>
-<div class="line"><a name="l00712"></a><span class="lineno">  712</span>&#160;            <span class="keywordflow">if</span> (group_it == this-&gt;m_gates_of_group.end())</div>
-<div class="line"><a name="l00713"></a><span class="lineno">  713</span>&#160;            {</div>
-<div class="line"><a name="l00714"></a><span class="lineno">  714</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;a group with ID &quot;</span> + std::to_string(group_id) + <span class="stringliteral">&quot; does not exist.&quot;</span>);</div>
-<div class="line"><a name="l00715"></a><span class="lineno">  715</span>&#160;            }</div>
-<div class="line"><a name="l00716"></a><span class="lineno">  716</span>&#160; </div>
-<div class="line"><a name="l00717"></a><span class="lineno">  717</span>&#160;            <span class="keyword">const</span> <span class="keyword">auto</span>&amp; group_gates = std::get&lt;1&gt;(*group_it);</div>
-<div class="line"><a name="l00718"></a><span class="lineno">  718</span>&#160; </div>
-<div class="line"><a name="l00719"></a><span class="lineno">  719</span>&#160;            std::unordered_set&lt;const Gate*&gt; seen;</div>
-<div class="line"><a name="l00720"></a><span class="lineno">  720</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; gates : new_groups)</div>
-<div class="line"><a name="l00721"></a><span class="lineno">  721</span>&#160;            {</div>
-<div class="line"><a name="l00722"></a><span class="lineno">  722</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">auto</span>* g : gates)</div>
-<div class="line"><a name="l00723"></a><span class="lineno">  723</span>&#160;                {</div>
-<div class="line"><a name="l00724"></a><span class="lineno">  724</span>&#160;                    <span class="keywordflow">if</span> (!g)</div>
-<div class="line"><a name="l00725"></a><span class="lineno">  725</span>&#160;                    {</div>
-<div class="line"><a name="l00726"></a><span class="lineno">  726</span>&#160;                        <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;gate is a nullptr.&quot;</span>);</div>
-<div class="line"><a name="l00727"></a><span class="lineno">  727</span>&#160;                    }</div>
-<div class="line"><a name="l00728"></a><span class="lineno">  728</span>&#160; </div>
-<div class="line"><a name="l00729"></a><span class="lineno">  729</span>&#160;                    <span class="keywordflow">if</span> (group_gates.find(g) == group_gates.end())</div>
-<div class="line"><a name="l00730"></a><span class="lineno">  730</span>&#160;                    {</div>
-<div class="line"><a name="l00731"></a><span class="lineno">  731</span>&#160;                        <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;gate &#39;&quot;</span> + g-&gt;get_name() + <span class="stringliteral">&quot;&#39; with ID &quot;</span> + std::to_string(g-&gt;get_id()) + <span class="stringliteral">&quot; does not belong to group with ID &quot;</span> + std::to_string(group_id) + <span class="stringliteral">&quot;.&quot;</span>);</div>
-<div class="line"><a name="l00732"></a><span class="lineno">  732</span>&#160;                    }</div>
-<div class="line"><a name="l00733"></a><span class="lineno">  733</span>&#160; </div>
-<div class="line"><a name="l00734"></a><span class="lineno">  734</span>&#160;                    <span class="keywordflow">if</span> (seen.find(g) != seen.end())</div>
-<div class="line"><a name="l00735"></a><span class="lineno">  735</span>&#160;                    {</div>
-<div class="line"><a name="l00736"></a><span class="lineno">  736</span>&#160;                        <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;gate &#39;&quot;</span> + g-&gt;get_name() + <span class="stringliteral">&quot;&#39; with ID &quot;</span> + std::to_string(g-&gt;get_id()) + <span class="stringliteral">&quot; cannot be assigned to two groups after splitting.&quot;</span>);</div>
-<div class="line"><a name="l00737"></a><span class="lineno">  737</span>&#160;                    }</div>
-<div class="line"><a name="l00738"></a><span class="lineno">  738</span>&#160;                    seen.insert(g);</div>
-<div class="line"><a name="l00739"></a><span class="lineno">  739</span>&#160;                }</div>
-<div class="line"><a name="l00740"></a><span class="lineno">  740</span>&#160;            }</div>
-<div class="line"><a name="l00741"></a><span class="lineno">  741</span>&#160; </div>
-<div class="line"><a name="l00742"></a><span class="lineno">  742</span>&#160;            <span class="keywordflow">if</span> (seen.size() != group_gates.size())</div>
-<div class="line"><a name="l00743"></a><span class="lineno">  743</span>&#160;            {</div>
-<div class="line"><a name="l00744"></a><span class="lineno">  744</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;size of the target group does not match combined size of the split groups.&quot;</span>);</div>
-<div class="line"><a name="l00745"></a><span class="lineno">  745</span>&#160;            }</div>
-<div class="line"><a name="l00746"></a><span class="lineno">  746</span>&#160; </div>
-<div class="line"><a name="l00747"></a><span class="lineno">  747</span>&#160;            this-&gt;m_gates_of_group.erase(group_id);</div>
-<div class="line"><a name="l00748"></a><span class="lineno">  748</span>&#160;            this-&gt;m_group_successors.erase(group_id);</div>
-<div class="line"><a name="l00749"></a><span class="lineno">  749</span>&#160;            this-&gt;m_group_predecessors.erase(group_id);</div>
-<div class="line"><a name="l00750"></a><span class="lineno">  750</span>&#160;            this-&gt;m_group_signals.erase(group_id);</div>
-<div class="line"><a name="l00751"></a><span class="lineno">  751</span>&#160; </div>
-<div class="line"><a name="l00752"></a><span class="lineno">  752</span>&#160;            std::vector&lt;u32&gt; new_group_ids;</div>
-<div class="line"><a name="l00753"></a><span class="lineno">  753</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; gates : new_groups)</div>
-<div class="line"><a name="l00754"></a><span class="lineno">  754</span>&#160;            {</div>
-<div class="line"><a name="l00755"></a><span class="lineno">  755</span>&#160;                <span class="keyword">auto</span> current_id = ++(this-&gt;m_last_id);</div>
-<div class="line"><a name="l00756"></a><span class="lineno">  756</span>&#160; </div>
-<div class="line"><a name="l00757"></a><span class="lineno">  757</span>&#160;                <span class="comment">// new group</span></div>
-<div class="line"><a name="l00758"></a><span class="lineno">  758</span>&#160;                this-&gt;m_gates_of_group[current_id] = gates;</div>
-<div class="line"><a name="l00759"></a><span class="lineno">  759</span>&#160; </div>
-<div class="line"><a name="l00760"></a><span class="lineno">  760</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* g : gates)</div>
-<div class="line"><a name="l00761"></a><span class="lineno">  761</span>&#160;                {</div>
-<div class="line"><a name="l00762"></a><span class="lineno">  762</span>&#160;                    this-&gt;m_parent_group_of_gate.at(g) = current_id;</div>
-<div class="line"><a name="l00763"></a><span class="lineno">  763</span>&#160; </div>
-<div class="line"><a name="l00764"></a><span class="lineno">  764</span>&#160;                    <span class="comment">// signals</span></div>
-<div class="line"><a name="l00765"></a><span class="lineno">  765</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> signals_it = this-&gt;m_gate_signals.find(g); signals_it != this-&gt;m_gate_signals.end())</div>
-<div class="line"><a name="l00766"></a><span class="lineno">  766</span>&#160;                    {</div>
-<div class="line"><a name="l00767"></a><span class="lineno">  767</span>&#160;                        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; signals = std::get&lt;1&gt;(*signals_it);</div>
-<div class="line"><a name="l00768"></a><span class="lineno">  768</span>&#160; </div>
-<div class="line"><a name="l00769"></a><span class="lineno">  769</span>&#160;                        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> <a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a> : std::vector&lt;PinType&gt;({<a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94ba05531b19bb846b18c09f979eeb429ad3">PinType::clock</a>, <a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94ba208f156d4a803025c284bb595a7576b4">PinType::enable</a>, <a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94ba86266ee937d97f812a8e57d22b62ee29">PinType::reset</a>, <a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94bacdaeeeba9b4a4c5ebf042c0215a7bb0e">PinType::set</a>}))</div>
-<div class="line"><a name="l00770"></a><span class="lineno">  770</span>&#160;                        {</div>
-<div class="line"><a name="l00771"></a><span class="lineno">  771</span>&#160;                            <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> nets_it = signals.find(<a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a>); nets_it != signals.end())</div>
-<div class="line"><a name="l00772"></a><span class="lineno">  772</span>&#160;                            {</div>
-<div class="line"><a name="l00773"></a><span class="lineno">  773</span>&#160;                                <span class="keyword">const</span> <span class="keyword">auto</span>&amp; nets = std::get&lt;1&gt;(*nets_it);</div>
-<div class="line"><a name="l00774"></a><span class="lineno">  774</span>&#160;                                this-&gt;m_group_signals[current_id][<a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a>].insert(nets.begin(), nets.end());</div>
-<div class="line"><a name="l00775"></a><span class="lineno">  775</span>&#160;                            }</div>
-<div class="line"><a name="l00776"></a><span class="lineno">  776</span>&#160;                        }</div>
-<div class="line"><a name="l00777"></a><span class="lineno">  777</span>&#160;                    }</div>
-<div class="line"><a name="l00778"></a><span class="lineno">  778</span>&#160;                }</div>
-<div class="line"><a name="l00779"></a><span class="lineno">  779</span>&#160; </div>
-<div class="line"><a name="l00780"></a><span class="lineno">  780</span>&#160;                new_group_ids.push_back(current_id);</div>
-<div class="line"><a name="l00781"></a><span class="lineno">  781</span>&#160;            }</div>
+<div class="line"><a name="l00701"></a><span class="lineno">  701</span>&#160;                this-&gt;m_group_successors.erase(group_id);</div>
+<div class="line"><a name="l00702"></a><span class="lineno">  702</span>&#160;                this-&gt;m_group_predecessors.erase(group_id);</div>
+<div class="line"><a name="l00703"></a><span class="lineno">  703</span>&#160;            }</div>
+<div class="line"><a name="l00704"></a><span class="lineno">  704</span>&#160; </div>
+<div class="line"><a name="l00705"></a><span class="lineno">  705</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a5ad667153a89697b109f5b8e64da7fe7">OK</a>(target_group_id);</div>
+<div class="line"><a name="l00706"></a><span class="lineno">  706</span>&#160;        }</div>
+<div class="line"><a name="l00707"></a><span class="lineno">  707</span>&#160; </div>
+<div class="line"><a name="l00708"></a><span class="lineno"><a class="line" href="classhal_1_1dataflow_1_1_result.html#a2f81cf8236ae5a637885ec44be0a0409">  708</a></span>&#160;        <a class="code" href="classhal_1_1_result.html">hal::Result&lt;std::vector&lt;u32&gt;</a>&gt; <a class="code" href="classhal_1_1dataflow_1_1_result.html#a2f81cf8236ae5a637885ec44be0a0409">dataflow::Result::split_group</a>(<a class="code" href="defines_8h.html#a70c1fcc1a4e96af8f6580f708657cd41">u32</a> group_id, <span class="keyword">const</span> std::vector&lt;std::unordered_set&lt;Gate*&gt;&gt;&amp; new_groups)</div>
+<div class="line"><a name="l00709"></a><span class="lineno">  709</span>&#160;        {</div>
+<div class="line"><a name="l00710"></a><span class="lineno">  710</span>&#160;            <span class="keywordflow">if</span> (new_groups.empty())</div>
+<div class="line"><a name="l00711"></a><span class="lineno">  711</span>&#160;            {</div>
+<div class="line"><a name="l00712"></a><span class="lineno">  712</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;no gates provided to define splits.&quot;</span>);</div>
+<div class="line"><a name="l00713"></a><span class="lineno">  713</span>&#160;            }</div>
+<div class="line"><a name="l00714"></a><span class="lineno">  714</span>&#160; </div>
+<div class="line"><a name="l00715"></a><span class="lineno">  715</span>&#160;            <span class="keyword">const</span> <span class="keyword">auto</span> group_it = this-&gt;m_gates_of_group.find(group_id);</div>
+<div class="line"><a name="l00716"></a><span class="lineno">  716</span>&#160;            <span class="keywordflow">if</span> (group_it == this-&gt;m_gates_of_group.end())</div>
+<div class="line"><a name="l00717"></a><span class="lineno">  717</span>&#160;            {</div>
+<div class="line"><a name="l00718"></a><span class="lineno">  718</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;a group with ID &quot;</span> + std::to_string(group_id) + <span class="stringliteral">&quot; does not exist.&quot;</span>);</div>
+<div class="line"><a name="l00719"></a><span class="lineno">  719</span>&#160;            }</div>
+<div class="line"><a name="l00720"></a><span class="lineno">  720</span>&#160; </div>
+<div class="line"><a name="l00721"></a><span class="lineno">  721</span>&#160;            <span class="keyword">const</span> <span class="keyword">auto</span>&amp; group_gates = std::get&lt;1&gt;(*group_it);</div>
+<div class="line"><a name="l00722"></a><span class="lineno">  722</span>&#160; </div>
+<div class="line"><a name="l00723"></a><span class="lineno">  723</span>&#160;            std::unordered_set&lt;const Gate*&gt; seen;</div>
+<div class="line"><a name="l00724"></a><span class="lineno">  724</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; gates : new_groups)</div>
+<div class="line"><a name="l00725"></a><span class="lineno">  725</span>&#160;            {</div>
+<div class="line"><a name="l00726"></a><span class="lineno">  726</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">auto</span>* g : gates)</div>
+<div class="line"><a name="l00727"></a><span class="lineno">  727</span>&#160;                {</div>
+<div class="line"><a name="l00728"></a><span class="lineno">  728</span>&#160;                    <span class="keywordflow">if</span> (!g)</div>
+<div class="line"><a name="l00729"></a><span class="lineno">  729</span>&#160;                    {</div>
+<div class="line"><a name="l00730"></a><span class="lineno">  730</span>&#160;                        <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;gate is a nullptr.&quot;</span>);</div>
+<div class="line"><a name="l00731"></a><span class="lineno">  731</span>&#160;                    }</div>
+<div class="line"><a name="l00732"></a><span class="lineno">  732</span>&#160; </div>
+<div class="line"><a name="l00733"></a><span class="lineno">  733</span>&#160;                    <span class="keywordflow">if</span> (group_gates.find(g) == group_gates.end())</div>
+<div class="line"><a name="l00734"></a><span class="lineno">  734</span>&#160;                    {</div>
+<div class="line"><a name="l00735"></a><span class="lineno">  735</span>&#160;                        <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;gate &#39;&quot;</span> + g-&gt;get_name() + <span class="stringliteral">&quot;&#39; with ID &quot;</span> + std::to_string(g-&gt;get_id()) + <span class="stringliteral">&quot; does not belong to group with ID &quot;</span> + std::to_string(group_id) + <span class="stringliteral">&quot;.&quot;</span>);</div>
+<div class="line"><a name="l00736"></a><span class="lineno">  736</span>&#160;                    }</div>
+<div class="line"><a name="l00737"></a><span class="lineno">  737</span>&#160; </div>
+<div class="line"><a name="l00738"></a><span class="lineno">  738</span>&#160;                    <span class="keywordflow">if</span> (seen.find(g) != seen.end())</div>
+<div class="line"><a name="l00739"></a><span class="lineno">  739</span>&#160;                    {</div>
+<div class="line"><a name="l00740"></a><span class="lineno">  740</span>&#160;                        <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;gate &#39;&quot;</span> + g-&gt;get_name() + <span class="stringliteral">&quot;&#39; with ID &quot;</span> + std::to_string(g-&gt;get_id()) + <span class="stringliteral">&quot; cannot be assigned to two groups after splitting.&quot;</span>);</div>
+<div class="line"><a name="l00741"></a><span class="lineno">  741</span>&#160;                    }</div>
+<div class="line"><a name="l00742"></a><span class="lineno">  742</span>&#160;                    seen.insert(g);</div>
+<div class="line"><a name="l00743"></a><span class="lineno">  743</span>&#160;                }</div>
+<div class="line"><a name="l00744"></a><span class="lineno">  744</span>&#160;            }</div>
+<div class="line"><a name="l00745"></a><span class="lineno">  745</span>&#160; </div>
+<div class="line"><a name="l00746"></a><span class="lineno">  746</span>&#160;            <span class="keywordflow">if</span> (seen.size() != group_gates.size())</div>
+<div class="line"><a name="l00747"></a><span class="lineno">  747</span>&#160;            {</div>
+<div class="line"><a name="l00748"></a><span class="lineno">  748</span>&#160;                <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a1c3e89a5c947d0af52de06b706adcf09">ERR</a>(<span class="stringliteral">&quot;size of the target group does not match combined size of the split groups.&quot;</span>);</div>
+<div class="line"><a name="l00749"></a><span class="lineno">  749</span>&#160;            }</div>
+<div class="line"><a name="l00750"></a><span class="lineno">  750</span>&#160; </div>
+<div class="line"><a name="l00751"></a><span class="lineno">  751</span>&#160;            <span class="comment">// detach the old group from its neighbors, which would otherwise still refer to it</span></div>
+<div class="line"><a name="l00752"></a><span class="lineno">  752</span>&#160;            <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_it = this-&gt;m_group_successors.find(group_id); suc_it != this-&gt;m_group_successors.end())</div>
+<div class="line"><a name="l00753"></a><span class="lineno">  753</span>&#160;            {</div>
+<div class="line"><a name="l00754"></a><span class="lineno">  754</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_id : suc_it-&gt;second)</div>
+<div class="line"><a name="l00755"></a><span class="lineno">  755</span>&#160;                {</div>
+<div class="line"><a name="l00756"></a><span class="lineno">  756</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> it = this-&gt;m_group_predecessors.find(suc_id); it != this-&gt;m_group_predecessors.end())</div>
+<div class="line"><a name="l00757"></a><span class="lineno">  757</span>&#160;                    {</div>
+<div class="line"><a name="l00758"></a><span class="lineno">  758</span>&#160;                        it-&gt;second.erase(group_id);</div>
+<div class="line"><a name="l00759"></a><span class="lineno">  759</span>&#160;                    }</div>
+<div class="line"><a name="l00760"></a><span class="lineno">  760</span>&#160;                }</div>
+<div class="line"><a name="l00761"></a><span class="lineno">  761</span>&#160;            }</div>
+<div class="line"><a name="l00762"></a><span class="lineno">  762</span>&#160;            <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_it = this-&gt;m_group_predecessors.find(group_id); pred_it != this-&gt;m_group_predecessors.end())</div>
+<div class="line"><a name="l00763"></a><span class="lineno">  763</span>&#160;            {</div>
+<div class="line"><a name="l00764"></a><span class="lineno">  764</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_id : pred_it-&gt;second)</div>
+<div class="line"><a name="l00765"></a><span class="lineno">  765</span>&#160;                {</div>
+<div class="line"><a name="l00766"></a><span class="lineno">  766</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> it = this-&gt;m_group_successors.find(pred_id); it != this-&gt;m_group_successors.end())</div>
+<div class="line"><a name="l00767"></a><span class="lineno">  767</span>&#160;                    {</div>
+<div class="line"><a name="l00768"></a><span class="lineno">  768</span>&#160;                        it-&gt;second.erase(group_id);</div>
+<div class="line"><a name="l00769"></a><span class="lineno">  769</span>&#160;                    }</div>
+<div class="line"><a name="l00770"></a><span class="lineno">  770</span>&#160;                }</div>
+<div class="line"><a name="l00771"></a><span class="lineno">  771</span>&#160;            }</div>
+<div class="line"><a name="l00772"></a><span class="lineno">  772</span>&#160; </div>
+<div class="line"><a name="l00773"></a><span class="lineno">  773</span>&#160;            this-&gt;m_gates_of_group.erase(group_id);</div>
+<div class="line"><a name="l00774"></a><span class="lineno">  774</span>&#160;            this-&gt;m_group_successors.erase(group_id);</div>
+<div class="line"><a name="l00775"></a><span class="lineno">  775</span>&#160;            this-&gt;m_group_predecessors.erase(group_id);</div>
+<div class="line"><a name="l00776"></a><span class="lineno">  776</span>&#160;            this-&gt;m_group_signals.erase(group_id);</div>
+<div class="line"><a name="l00777"></a><span class="lineno">  777</span>&#160; </div>
+<div class="line"><a name="l00778"></a><span class="lineno">  778</span>&#160;            std::vector&lt;u32&gt; new_group_ids;</div>
+<div class="line"><a name="l00779"></a><span class="lineno">  779</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; gates : new_groups)</div>
+<div class="line"><a name="l00780"></a><span class="lineno">  780</span>&#160;            {</div>
+<div class="line"><a name="l00781"></a><span class="lineno">  781</span>&#160;                <span class="keyword">auto</span> current_id = ++(this-&gt;m_last_id);</div>
 <div class="line"><a name="l00782"></a><span class="lineno">  782</span>&#160; </div>
-<div class="line"><a name="l00783"></a><span class="lineno">  783</span>&#160;            <span class="comment">// successors / predecessors (can only be inferred once all new groups have been created)</span></div>
-<div class="line"><a name="l00784"></a><span class="lineno">  784</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> current_id : new_group_ids)</div>
-<div class="line"><a name="l00785"></a><span class="lineno">  785</span>&#160;            {</div>
-<div class="line"><a name="l00786"></a><span class="lineno">  786</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* g : this-&gt;m_gates_of_group.at(current_id))</div>
+<div class="line"><a name="l00783"></a><span class="lineno">  783</span>&#160;                <span class="comment">// new group</span></div>
+<div class="line"><a name="l00784"></a><span class="lineno">  784</span>&#160;                this-&gt;m_gates_of_group[current_id] = gates;</div>
+<div class="line"><a name="l00785"></a><span class="lineno">  785</span>&#160; </div>
+<div class="line"><a name="l00786"></a><span class="lineno">  786</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* g : gates)</div>
 <div class="line"><a name="l00787"></a><span class="lineno">  787</span>&#160;                {</div>
-<div class="line"><a name="l00788"></a><span class="lineno">  788</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_it = this-&gt;m_gate_successors.find(g); suc_it != this-&gt;m_gate_successors.end())</div>
-<div class="line"><a name="l00789"></a><span class="lineno">  789</span>&#160;                    {</div>
-<div class="line"><a name="l00790"></a><span class="lineno">  790</span>&#160;                        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* suc_g : std::get&lt;1&gt;(*suc_it))</div>
-<div class="line"><a name="l00791"></a><span class="lineno">  791</span>&#160;                        {</div>
-<div class="line"><a name="l00792"></a><span class="lineno">  792</span>&#160;                            this-&gt;m_group_successors[current_id].insert(this-&gt;m_parent_group_of_gate.at(suc_g));</div>
-<div class="line"><a name="l00793"></a><span class="lineno">  793</span>&#160;                        }</div>
-<div class="line"><a name="l00794"></a><span class="lineno">  794</span>&#160;                    }</div>
-<div class="line"><a name="l00795"></a><span class="lineno">  795</span>&#160; </div>
-<div class="line"><a name="l00796"></a><span class="lineno">  796</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_it = this-&gt;m_gate_predecessors.find(g); pred_it != this-&gt;m_gate_predecessors.end())</div>
-<div class="line"><a name="l00797"></a><span class="lineno">  797</span>&#160;                    {</div>
-<div class="line"><a name="l00798"></a><span class="lineno">  798</span>&#160;                        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* pred_g : std::get&lt;1&gt;(*pred_it))</div>
-<div class="line"><a name="l00799"></a><span class="lineno">  799</span>&#160;                        {</div>
-<div class="line"><a name="l00800"></a><span class="lineno">  800</span>&#160;                            this-&gt;m_group_predecessors[current_id].insert(this-&gt;m_parent_group_of_gate.at(pred_g));</div>
-<div class="line"><a name="l00801"></a><span class="lineno">  801</span>&#160;                        }</div>
-<div class="line"><a name="l00802"></a><span class="lineno">  802</span>&#160;                    }</div>
-<div class="line"><a name="l00803"></a><span class="lineno">  803</span>&#160;                }</div>
-<div class="line"><a name="l00804"></a><span class="lineno">  804</span>&#160;            }</div>
+<div class="line"><a name="l00788"></a><span class="lineno">  788</span>&#160;                    this-&gt;m_parent_group_of_gate.at(g) = current_id;</div>
+<div class="line"><a name="l00789"></a><span class="lineno">  789</span>&#160; </div>
+<div class="line"><a name="l00790"></a><span class="lineno">  790</span>&#160;                    <span class="comment">// signals</span></div>
+<div class="line"><a name="l00791"></a><span class="lineno">  791</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> signals_it = this-&gt;m_gate_signals.find(g); signals_it != this-&gt;m_gate_signals.end())</div>
+<div class="line"><a name="l00792"></a><span class="lineno">  792</span>&#160;                    {</div>
+<div class="line"><a name="l00793"></a><span class="lineno">  793</span>&#160;                        <span class="keyword">const</span> <span class="keyword">auto</span>&amp; signals = std::get&lt;1&gt;(*signals_it);</div>
+<div class="line"><a name="l00794"></a><span class="lineno">  794</span>&#160; </div>
+<div class="line"><a name="l00795"></a><span class="lineno">  795</span>&#160;                        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> <a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a> : std::vector&lt;PinType&gt;({<a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94ba05531b19bb846b18c09f979eeb429ad3">PinType::clock</a>, <a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94ba208f156d4a803025c284bb595a7576b4">PinType::enable</a>, <a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94ba86266ee937d97f812a8e57d22b62ee29">PinType::reset</a>, <a class="code" href="namespacehal.html#ae062cd9848a7ac51bd0bb4d76f1fb94bacdaeeeba9b4a4c5ebf042c0215a7bb0e">PinType::set</a>}))</div>
+<div class="line"><a name="l00796"></a><span class="lineno">  796</span>&#160;                        {</div>
+<div class="line"><a name="l00797"></a><span class="lineno">  797</span>&#160;                            <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> nets_it = signals.find(<a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a>); nets_it != signals.end())</div>
+<div class="line"><a name="l00798"></a><span class="lineno">  798</span>&#160;                            {</div>
+<div class="line"><a name="l00799"></a><span class="lineno">  799</span>&#160;                                <span class="keyword">const</span> <span class="keyword">auto</span>&amp; nets = std::get&lt;1&gt;(*nets_it);</div>
+<div class="line"><a name="l00800"></a><span class="lineno">  800</span>&#160;                                this-&gt;m_group_signals[current_id][<a class="code" href="netlist_2persistent_2netlist__serializer_8cpp.html#a05e5f99d786b527ca4a260c21170c5e7">type</a>].insert(nets.begin(), nets.end());</div>
+<div class="line"><a name="l00801"></a><span class="lineno">  801</span>&#160;                            }</div>
+<div class="line"><a name="l00802"></a><span class="lineno">  802</span>&#160;                        }</div>
+<div class="line"><a name="l00803"></a><span class="lineno">  803</span>&#160;                    }</div>
+<div class="line"><a name="l00804"></a><span class="lineno">  804</span>&#160;                }</div>
 <div class="line"><a name="l00805"></a><span class="lineno">  805</span>&#160; </div>
-<div class="line"><a name="l00806"></a><span class="lineno">  806</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a5ad667153a89697b109f5b8e64da7fe7">OK</a>(new_group_ids);</div>
-<div class="line"><a name="l00807"></a><span class="lineno">  807</span>&#160;        }</div>
-<div class="line"><a name="l00808"></a><span class="lineno">  808</span>&#160;    }    <span class="comment">// namespace dataflow</span></div>
-<div class="line"><a name="l00809"></a><span class="lineno">  809</span>&#160;}    <span class="comment">// namespace hal</span></div>
+<div class="line"><a name="l00806"></a><span class="lineno">  806</span>&#160;                new_group_ids.push_back(current_id);</div>
+<div class="line"><a name="l00807"></a><span class="lineno">  807</span>&#160;            }</div>
+<div class="line"><a name="l00808"></a><span class="lineno">  808</span>&#160; </div>
+<div class="line"><a name="l00809"></a><span class="lineno">  809</span>&#160;            <span class="comment">// successors / predecessors (can only be inferred once all new groups have been created)</span></div>
+<div class="line"><a name="l00810"></a><span class="lineno">  810</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> current_id : new_group_ids)</div>
+<div class="line"><a name="l00811"></a><span class="lineno">  811</span>&#160;            {</div>
+<div class="line"><a name="l00812"></a><span class="lineno">  812</span>&#160;                <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* g : this-&gt;m_gates_of_group.at(current_id))</div>
+<div class="line"><a name="l00813"></a><span class="lineno">  813</span>&#160;                {</div>
+<div class="line"><a name="l00814"></a><span class="lineno">  814</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_it = this-&gt;m_gate_successors.find(g); suc_it != this-&gt;m_gate_successors.end())</div>
+<div class="line"><a name="l00815"></a><span class="lineno">  815</span>&#160;                    {</div>
+<div class="line"><a name="l00816"></a><span class="lineno">  816</span>&#160;                        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* suc_g : std::get&lt;1&gt;(*suc_it))</div>
+<div class="line"><a name="l00817"></a><span class="lineno">  817</span>&#160;                        {</div>
+<div class="line"><a name="l00818"></a><span class="lineno">  818</span>&#160;                            this-&gt;m_group_successors[current_id].insert(this-&gt;m_parent_group_of_gate.at(suc_g));</div>
+<div class="line"><a name="l00819"></a><span class="lineno">  819</span>&#160;                        }</div>
+<div class="line"><a name="l00820"></a><span class="lineno">  820</span>&#160;                    }</div>
+<div class="line"><a name="l00821"></a><span class="lineno">  821</span>&#160; </div>
+<div class="line"><a name="l00822"></a><span class="lineno">  822</span>&#160;                    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_it = this-&gt;m_gate_predecessors.find(g); pred_it != this-&gt;m_gate_predecessors.end())</div>
+<div class="line"><a name="l00823"></a><span class="lineno">  823</span>&#160;                    {</div>
+<div class="line"><a name="l00824"></a><span class="lineno">  824</span>&#160;                        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* pred_g : std::get&lt;1&gt;(*pred_it))</div>
+<div class="line"><a name="l00825"></a><span class="lineno">  825</span>&#160;                        {</div>
+<div class="line"><a name="l00826"></a><span class="lineno">  826</span>&#160;                            this-&gt;m_group_predecessors[current_id].insert(this-&gt;m_parent_group_of_gate.at(pred_g));</div>
+<div class="line"><a name="l00827"></a><span class="lineno">  827</span>&#160;                        }</div>
+<div class="line"><a name="l00828"></a><span class="lineno">  828</span>&#160;                    }</div>
+<div class="line"><a name="l00829"></a><span class="lineno">  829</span>&#160;                }</div>
+<div class="line"><a name="l00830"></a><span class="lineno">  830</span>&#160;            }</div>
+<div class="line"><a name="l00831"></a><span class="lineno">  831</span>&#160; </div>
+<div class="line"><a name="l00832"></a><span class="lineno">  832</span>&#160;            <span class="comment">// the neighbors of the new groups refer to them as well</span></div>
+<div class="line"><a name="l00833"></a><span class="lineno">  833</span>&#160;            <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> current_id : new_group_ids)</div>
+<div class="line"><a name="l00834"></a><span class="lineno">  834</span>&#160;            {</div>
+<div class="line"><a name="l00835"></a><span class="lineno">  835</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_it = this-&gt;m_group_successors.find(current_id); suc_it != this-&gt;m_group_successors.end())</div>
+<div class="line"><a name="l00836"></a><span class="lineno">  836</span>&#160;                {</div>
+<div class="line"><a name="l00837"></a><span class="lineno">  837</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> suc_id : suc_it-&gt;second)</div>
+<div class="line"><a name="l00838"></a><span class="lineno">  838</span>&#160;                    {</div>
+<div class="line"><a name="l00839"></a><span class="lineno">  839</span>&#160;                        this-&gt;m_group_predecessors[suc_id].insert(current_id);</div>
+<div class="line"><a name="l00840"></a><span class="lineno">  840</span>&#160;                    }</div>
+<div class="line"><a name="l00841"></a><span class="lineno">  841</span>&#160;                }</div>
+<div class="line"><a name="l00842"></a><span class="lineno">  842</span>&#160;                <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_it = this-&gt;m_group_predecessors.find(current_id); pred_it != this-&gt;m_group_predecessors.end())</div>
+<div class="line"><a name="l00843"></a><span class="lineno">  843</span>&#160;                {</div>
+<div class="line"><a name="l00844"></a><span class="lineno">  844</span>&#160;                    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> pred_id : pred_it-&gt;second)</div>
+<div class="line"><a name="l00845"></a><span class="lineno">  845</span>&#160;                    {</div>
+<div class="line"><a name="l00846"></a><span class="lineno">  846</span>&#160;                        this-&gt;m_group_successors[pred_id].insert(current_id);</div>
+<div class="line"><a name="l00847"></a><span class="lineno">  847</span>&#160;                    }</div>
+<div class="line"><a name="l00848"></a><span class="lineno">  848</span>&#160;                }</div>
+<div class="line"><a name="l00849"></a><span class="lineno">  849</span>&#160;            }</div>
+<div class="line"><a name="l00850"></a><span class="lineno">  850</span>&#160; </div>
+<div class="line"><a name="l00851"></a><span class="lineno">  851</span>&#160;            <span class="keywordflow">return</span> <a class="code" href="include_2hal__core_2utilities_2result_8h.html#a5ad667153a89697b109f5b8e64da7fe7">OK</a>(new_group_ids);</div>
+<div class="line"><a name="l00852"></a><span class="lineno">  852</span>&#160;        }</div>
+<div class="line"><a name="l00853"></a><span class="lineno">  853</span>&#160;    }    <span class="comment">// namespace dataflow</span></div>
+<div class="line"><a name="l00854"></a><span class="lineno">  854</span>&#160;}    <span class="comment">// namespace hal</span></div>
 <div class="ttc" id="acandidate__search_8cpp_html_acfd6273064c5acdcfc39a23a69dd4343"><div class="ttname"><a href="candidate__search_8cpp.html#acfd6273064c5acdcfc39a23a69dd4343">size</a></div><div class="ttdeci">u32 size</div><div class="ttdef"><b>Definition:</b> <a href="candidate__search_8cpp_source.html#l00067">candidate_search.cpp:67</a></div></div>
 <div class="ttc" id="aclasshal_1_1_endpoint_html"><div class="ttname"><a href="classhal_1_1_endpoint.html">hal::Endpoint</a></div><div class="ttdef"><b>Definition:</b> <a href="endpoint_8h_source.html#l00042">endpoint.h:43</a></div></div>
 <div class="ttc" id="aclasshal_1_1_endpoint_html_aa5d98029f04ec9dc36da48b3fece7bd6"><div class="ttname"><a href="classhal_1_1_endpoint.html#aa5d98029f04ec9dc36da48b3fece7bd6">hal::Endpoint::get_gate</a></div><div class="ttdeci">Gate * get_gate() const</div><div class="ttdef"><b>Definition:</b> <a href="netlist_2endpoint_8cpp_source.html#l00023">endpoint.cpp:23</a></div></div>
@@ -911,7 +956,7 @@ $(document).ready(function(){initNavTree('dataflow__analysis_2src_2api_2result_8
 <div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a03e7e57a2ef0bf8bc312c817d8057db0"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a03e7e57a2ef0bf8bc312c817d8057db0">hal::dataflow::Result::merge_groups</a></div><div class="ttdeci">hal::Result&lt; u32 &gt; merge_groups(const std::vector&lt; u32 &gt; &amp;group_ids)</div><div class="ttdoc">Merge multiple groups specified by ID.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00631">result.cpp:631</a></div></div>
 <div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a1c89579d95b9645da1fac384dff2d886"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a1c89579d95b9645da1fac384dff2d886">hal::dataflow::Result::get_gates_of_group</a></div><div class="ttdeci">hal::Result&lt; std::unordered_set&lt; Gate * &gt; &gt; get_gates_of_group(const u32 group_id) const</div><div class="ttdoc">Get the gates of the specified group of sequential gates.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00121">result.cpp:121</a></div></div>
 <div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a1c9a121ecdf5ec9b5726af68bbff812e"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a1c9a121ecdf5ec9b5726af68bbff812e">hal::dataflow::Result::get_group_predecessors</a></div><div class="ttdeci">hal::Result&lt; std::unordered_set&lt; u32 &gt; &gt; get_group_predecessors(const u32 group_id) const</div><div class="ttdoc">Get the predecessor groups of the group with the given ID.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00218">result.cpp:218</a></div></div>
-<div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a2f81cf8236ae5a637885ec44be0a0409"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a2f81cf8236ae5a637885ec44be0a0409">hal::dataflow::Result::split_group</a></div><div class="ttdeci">hal::Result&lt; std::vector&lt; u32 &gt; &gt; split_group(u32 group_id, const std::vector&lt; std::unordered_set&lt; Gate * &gt;&gt; &amp;new_groups)</div><div class="ttdoc">Split a group into multiple smaller groups specified by sets of gates.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00704">result.cpp:704</a></div></div>
+<div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a2f81cf8236ae5a637885ec44be0a0409"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a2f81cf8236ae5a637885ec44be0a0409">hal::dataflow::Result::split_group</a></div><div class="ttdeci">hal::Result&lt; std::vector&lt; u32 &gt; &gt; split_group(u32 group_id, const std::vector&lt; std::unordered_set&lt; Gate * &gt;&gt; &amp;new_groups)</div><div class="ttdoc">Split a group into multiple smaller groups specified by sets of gates.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00708">result.cpp:708</a></div></div>
 <div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a31e3d5b3024e9bb3edd1c17666bb6a06"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a31e3d5b3024e9bb3edd1c17666bb6a06">hal::dataflow::Result::get_groups_as_list</a></div><div class="ttdeci">std::vector&lt; std::vector&lt; Gate * &gt; &gt; get_groups_as_list(const std::unordered_set&lt; u32 &gt; &amp;group_ids={}) const</div><div class="ttdoc">Get the groups of the dataflow analysis result as a list.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00611">result.cpp:611</a></div></div>
 <div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a4b76b7417b35722dcd51fbc21c88fc1a"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a4b76b7417b35722dcd51fbc21c88fc1a">hal::dataflow::Result::write_dot</a></div><div class="ttdeci">hal::Result&lt; std::filesystem::path &gt; write_dot(const std::filesystem::path &amp;out_path, const std::unordered_set&lt; u32 &gt; &amp;group_ids={}) const</div><div class="ttdoc">Write the dataflow graph as a DOT graph to the specified location.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00248">result.cpp:248</a></div></div>
 <div class="ttc" id="aclasshal_1_1dataflow_1_1_result_html_a5121ac9c18d84ad50095dac448e84131"><div class="ttname"><a href="classhal_1_1dataflow_1_1_result.html#a5121ac9c18d84ad50095dac448e84131">hal::dataflow::Result::create_modules</a></div><div class="ttdeci">hal::Result&lt; std::unordered_map&lt; u32, Module * &gt; &gt; create_modules(const std::unordered_set&lt; u32 &gt; &amp;group_ids={}) const</div><div class="ttdoc">Create modules for the dataflow analysis result.</div><div class="ttdef"><b>Definition:</b> <a href="dataflow__analysis_2src_2api_2result_8cpp_source.html#l00418">result.cpp:418</a></div></div>
