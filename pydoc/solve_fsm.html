@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solve FSM &mdash; hal_py v4.5.0-305-ge937513dc documentation</title>
+  <title>Solve FSM &mdash; hal_py v4.5.0-308-g9aa605ef0 documentation</title>
       <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
   
@@ -27,7 +27,7 @@
             <a href="index.html" class="icon icon-home"> hal_py
           </a>
               <div class="version">
-                v4.5.0-305-ge937513dc
+                v4.5.0-308-g9aa605ef0
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -89,22 +89,375 @@
 <p>Plugin to automatically generate FSM state transition graphs for given FSMs.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="solve_fsm.solve_fsm">
-<span class="sig-prename descclassname"><span class="pre">solve_fsm.</span></span><span class="sig-name descname"><span class="pre">solve_fsm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">solve_fsm.Configuration</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">solve_fsm.StateTransitionGraph</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#solve_fsm.solve_fsm" title="Permalink to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">solve_fsm.</span></span><span class="sig-name descname"><span class="pre">solve_fsm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#solve_fsm.StateTransitionGraph" title="solve_fsm.StateTransitionGraph"><span class="pre">solve_fsm.StateTransitionGraph</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#solve_fsm.solve_fsm" title="Permalink to this definition"></a></dt>
 <dd><p>Recover the state transition graph of an FSM from the netlist that implements it.</p>
 <p>Explores the states that are reachable from the initial state and determines, for each of them, which successor states it can reach and under which condition.
 If outputs are configured, the value of each output in each state is computed as well.</p>
 <p>No file is written. Use <code class="docutils literal notranslate"><span class="pre">StateTransitionGraph.generate_dot_graph</span></code> on the result to render the graph.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters</dt>
-<dd class="field-odd"><p><strong>config</strong> (<em>solve_fsm.Configuration</em>) – The configuration of the FSM solver run.</p>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><em>solve_fsm.Configuration</em></a>) – The configuration of the FSM solver run.</p>
 </dd>
 <dt class="field-even">Returns</dt>
 <dd class="field-even"><p>The state transition graph of the FSM on success, <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
 </dd>
 <dt class="field-odd">Return type</dt>
-<dd class="field-odd"><p>solve_fsm.StateTransitionGraph or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.StateTransitionGraph" title="solve_fsm.StateTransitionGraph">solve_fsm.StateTransitionGraph</a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="solve_fsm.Configuration">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">solve_fsm.</span></span><span class="sig-name descname"><span class="pre">Configuration</span></span><a class="headerlink" href="#solve_fsm.Configuration" title="Permalink to this definition"></a></dt>
+<dd><p>The configuration of a run of the FSM solver.</p>
+<p>Holds everything the solver needs to know about the FSM, including the netlist that implements it.
+The state register and the transition logic are mandatory, everything else is optional.</p>
+<p>States are encoded as integers, with the first flip-flop of the state register providing the least significant bit.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">nl</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="netlist.html#hal_py.Netlist" title="hal_py.Netlist"><span class="pre">hal_py.Netlist</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.__init__" title="Permalink to this definition"></a></dt>
+<dd><p>Construct a new FSM solver configuration for the given netlist.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>nl</strong> (<a class="reference internal" href="netlist.html#hal_py.Netlist" title="hal_py.Netlist"><em>hal_py.Netlist</em></a>) – The netlist that implements the FSM.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.brute_force">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">brute_force</span></span><a class="headerlink" href="#solve_fsm.Configuration.brute_force" title="Permalink to this definition"></a></dt>
+<dd><p>Enumerate all states instead of using an SMT solver. Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+<p>Brute forcing needs no external solver and is faster for small state registers, but its runtime doubles with every additional flip-flop.
+Both approaches produce the same state transition graph.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.initial_state">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">initial_state</span></span><a class="headerlink" href="#solve_fsm.Configuration.initial_state" title="Permalink to this definition"></a></dt>
+<dd><p>The initial value of each flip-flop of the state register.</p>
+<p>Only states reachable from the resulting initial state are explored.
+Defaults to an empty dict, in which case the FSM starts in state 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate">hal_py.Gate</a>,<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.netlist">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">netlist</span></span><a class="headerlink" href="#solve_fsm.Configuration.netlist" title="Permalink to this definition"></a></dt>
+<dd><p>The netlist that implements the FSM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="netlist.html#hal_py.Netlist" title="hal_py.Netlist">hal_py.Netlist</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.outputs">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">outputs</span></span><a class="headerlink" href="#solve_fsm.Configuration.outputs" title="Permalink to this definition"></a></dt>
+<dd><p>The outputs of the FSM, each given as a name and the nets that make up that output.</p>
+<p>The first net of an output provides its least significant bit, so a single-bit output is a list holding one net.
+Defaults to an empty list, in which case no outputs are computed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>(<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>,<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="net.html#hal_py.Net" title="hal_py.Net">hal_py.Net</a>])]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.state_register">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">state_register</span></span><a class="headerlink" href="#solve_fsm.Configuration.state_register" title="Permalink to this definition"></a></dt>
+<dd><p>The flip-flops that make up the state register of the FSM.</p>
+<p>The first flip-flop provides the least significant bit of the state.
+Defaults to an empty list, but a state register is required for the solver to run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate">hal_py.Gate</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.timeout">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">timeout</span></span><a class="headerlink" href="#solve_fsm.Configuration.timeout" title="Permalink to this definition"></a></dt>
+<dd><p>The timeout for the underlying SMT solver in milliseconds. Defaults to 600000 ms.</p>
+<p>Has no effect when <code class="docutils literal notranslate"><span class="pre">brute_force</span></code> is set, as no SMT solver is used then.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.transition_logic">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">transition_logic</span></span><a class="headerlink" href="#solve_fsm.Configuration.transition_logic" title="Permalink to this definition"></a></dt>
+<dd><p>The combinational gates that compute the next state of the FSM.</p>
+<p>Defaults to an empty list, but transition logic is required for the solver to run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate">hal_py.Gate</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.with_brute_force">
+<span class="sig-name descname"><span class="pre">with_brute_force</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">brute_force</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.with_brute_force" title="Permalink to this definition"></a></dt>
+<dd><p>Set whether to enumerate all states instead of using an SMT solver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>brute_force</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Set <code class="docutils literal notranslate"><span class="pre">True</span></code> to enumerate all states, <code class="docutils literal notranslate"><span class="pre">False</span></code> to use an SMT solver. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The updated FSM solver configuration.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration">solve_fsm.Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.with_initial_state">
+<span class="sig-name descname"><span class="pre">with_initial_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate"><span class="pre">hal_py.Gate</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.with_initial_state" title="Permalink to this definition"></a></dt>
+<dd><p>Set the initial value of each flip-flop of the state register.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>initial_state</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate"><em>hal_py.Gate</em></a><em>,</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>]</em>) – The initial value of each flip-flop of the state register.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The updated FSM solver configuration.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration">solve_fsm.Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.with_outputs">
+<span class="sig-name descname"><span class="pre">with_outputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">outputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="net.html#hal_py.Net" title="hal_py.Net"><span class="pre">hal_py.Net</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.with_outputs" title="Permalink to this definition"></a></dt>
+<dd><p>Set the outputs of the FSM that the solver should evaluate in each state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>outputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>,</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference internal" href="net.html#hal_py.Net" title="hal_py.Net"><em>hal_py.Net</em></a><em>]</em><em>)</em><em>]</em>) – The outputs, each given as a name and the nets that make up that output, least significant bit first.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The updated FSM solver configuration.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration">solve_fsm.Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.with_state_register">
+<span class="sig-name descname"><span class="pre">with_state_register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_register</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate"><span class="pre">hal_py.Gate</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.with_state_register" title="Permalink to this definition"></a></dt>
+<dd><p>Set the flip-flops that make up the state register of the FSM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>state_register</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate"><em>hal_py.Gate</em></a><em>]</em>) – The flip-flops of the state register, least significant bit first.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The updated FSM solver configuration.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration">solve_fsm.Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.with_timeout">
+<span class="sig-name descname"><span class="pre">with_timeout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.with_timeout" title="Permalink to this definition"></a></dt>
+<dd><p>Set the timeout for the underlying SMT solver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The timeout in milliseconds.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The updated FSM solver configuration.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration">solve_fsm.Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.Configuration.with_transition_logic">
+<span class="sig-name descname"><span class="pre">with_transition_logic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">transition_logic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate"><span class="pre">hal_py.Gate</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration"><span class="pre">solve_fsm.Configuration</span></a></span></span><a class="headerlink" href="#solve_fsm.Configuration.with_transition_logic" title="Permalink to this definition"></a></dt>
+<dd><p>Set the combinational gates that compute the next state of the FSM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>transition_logic</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate"><em>hal_py.Gate</em></a><em>]</em>) – The gates of the transition logic.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The updated FSM solver configuration.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="#solve_fsm.Configuration" title="solve_fsm.Configuration">solve_fsm.Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">solve_fsm.</span></span><span class="sig-name descname"><span class="pre">StateTransitionGraph</span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph" title="Permalink to this definition"></a></dt>
+<dd><p>The state transition graph of an FSM, i.e., the behavior that its netlist implements.</p>
+<p>States are encoded as integers, with the first flip-flop of the state register providing the least significant bit.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.generate_dot_graph">
+<span class="sig-name descname"><span class="pre">generate_dot_graph</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.StateTransitionGraph" title="solve_fsm.StateTransitionGraph"><span class="pre">solve_fsm.StateTransitionGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">os.PathLike</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_condition_length</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">128</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.generate_dot_graph" title="Permalink to this definition"></a></dt>
+<dd><p>Render the state transition graph in the DOT format.</p>
+<p>Each state becomes a node labeled with its value and, if outputs were computed, with the value of every output in that state.
+Each transition becomes an edge labeled with its condition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph_path</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a>) – The file path at which to store the graph. No file is written if the path is left empty. Defaults to an empty path.</p></li>
+<li><p><strong>max_condition_length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The maximum number of characters printed for a Boolean function. Defaults to 128.</p></li>
+<li><p><strong>base</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The base in which state and output values are printed, either 2 or 10. Defaults to 10.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The graph in the DOT format on success, <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.get_state_size">
+<span class="sig-name descname"><span class="pre">get_state_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.StateTransitionGraph" title="solve_fsm.StateTransitionGraph"><span class="pre">solve_fsm.StateTransitionGraph</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.get_state_size" title="Permalink to this definition"></a></dt>
+<dd><p>Get the number of flip-flops that make up the state register, i.e., the bit-size of a state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns</dt>
+<dd class="field-odd"><p>The bit-size of a state.</p>
+</dd>
+<dt class="field-even">Return type</dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.netlist">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">netlist</span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.netlist" title="Permalink to this definition"></a></dt>
+<dd><p>The netlist that implements the FSM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference internal" href="netlist.html#hal_py.Netlist" title="hal_py.Netlist">hal_py.Netlist</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.output_nets">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">output_nets</span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.output_nets" title="Permalink to this definition"></a></dt>
+<dd><p>The outputs of the FSM, each given as a name and the nets that make up that output.</p>
+<p>The first net of an output provides its least significant bit. Empty unless outputs were configured.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>(<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>,<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="net.html#hal_py.Net" title="hal_py.Net">hal_py.Net</a>])]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.outputs">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">outputs</span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.outputs" title="Permalink to this definition"></a></dt>
+<dd><p>A dict from each state to the value of every output of the FSM in that state.</p>
+<p>The outputs of a state are given in the order in which they were configured.
+An output of a Moore FSM only depends on the state, so its Boolean function is constant.
+An output of a Mealy FSM may also depend on the inputs of the FSM, in which case its Boolean function still contains the input variables.</p>
+<p>Empty unless outputs were configured.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>,<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>(<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>,<a class="reference internal" href="boolean_function.html#hal_py.BooleanFunction" title="hal_py.BooleanFunction">hal_py.BooleanFunction</a>)]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.state_register">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">state_register</span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.state_register" title="Permalink to this definition"></a></dt>
+<dd><p>The flip-flops that make up the state register, in the order that determines the encoding of a state.</p>
+<p>The first flip-flop provides the least significant bit, so this is what maps a state back to the netlist.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="gate.html#hal_py.Gate" title="hal_py.Gate">hal_py.Gate</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.to_string">
+<span class="sig-name descname"><span class="pre">to_string</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.StateTransitionGraph" title="solve_fsm.StateTransitionGraph"><span class="pre">solve_fsm.StateTransitionGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.to_string" title="Permalink to this definition"></a></dt>
+<dd><p>Render the state transition graph as human-readable text, without truncating anything.</p>
+<p>Starts with a legend that maps each bit of the state to the flip-flop holding it, each output to the nets that make it up, and every net variable appearing in a Boolean function to the net it stands for.
+The legend is followed by one block per state holding its outputs and all of its outgoing transitions together with the full condition of each.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><p><strong>base</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The base in which state and output values are printed, either 2 or 10. Defaults to 10.</p>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p>The state transition graph as text on success, <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.transitions">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">transitions</span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.transitions" title="Permalink to this definition"></a></dt>
+<dd><p>A dict from each state to its successor states, together with the condition under which the respective transition is taken.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>,<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>,<a class="reference internal" href="boolean_function.html#hal_py.BooleanFunction" title="hal_py.BooleanFunction">hal_py.BooleanFunction</a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="solve_fsm.StateTransitionGraph.write_txt">
+<span class="sig-name descname"><span class="pre">write_txt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#solve_fsm.StateTransitionGraph" title="solve_fsm.StateTransitionGraph"><span class="pre">solve_fsm.StateTransitionGraph</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">os.PathLike</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="headerlink" href="#solve_fsm.StateTransitionGraph.write_txt" title="Permalink to this definition"></a></dt>
+<dd><p>Write the state transition graph to a text file, without truncating anything.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters</dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>file_path</strong> (<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><em>pathlib.Path</em></a>) – The file path at which to store the text representation.</p></li>
+<li><p><strong>base</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The base in which state and output values are printed, either 2 or 10. Defaults to 10.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns</dt>
+<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> on success, <code class="docutils literal notranslate"><span class="pre">False</span></code> otherwise.</p>
+</dd>
+<dt class="field-odd">Return type</dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
