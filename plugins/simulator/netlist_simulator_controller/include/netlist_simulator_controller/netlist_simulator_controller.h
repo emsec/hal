@@ -140,7 +140,7 @@ public:
     bool is_no_clock_used() const;
 
     /**
-     * Add waveform group. Netlist must not be empty. First net in list is considered the lowest significant bit.
+     * Add waveform group. Netlist must not be empty. The first net in the list is the most significant bit of the group value.
      * @param name The waveform group name
      * @param nets List of nets for group
      * @return ID of new waveform group
@@ -149,6 +149,7 @@ public:
 
     /**
      * Create a waveform group from the nets of a given module pin group.
+     * The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one.
      * 
      * @param pin_group The pin_group to create waveform group from.
      * @return ID of new waveform group
@@ -157,6 +158,7 @@ public:
 
     /**
      * Create a waveform group from the nets of a given gate pin group.
+     * The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one. Pins without a connected net and inout pins are skipped.
      *
      * @param gate The gate the pin group belongs to.
      * @param pin_group The pin_group to create waveform group from.
@@ -166,6 +168,7 @@ public:
 
     /**
      * Create a waveform group from the nets of a given module pin group.
+     * The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one.
      * 
      * @param pin_group The pin_group to create waveform group from.
      * @param name The name of the newly created waveform group from.
@@ -175,6 +178,7 @@ public:
 
     /**
      * Create a waveform group from the nets of a net group identified by `compute_waveform_groups`.
+     * The bit order is that of the underlying pin group, see the pin group overloads.
      *
      * @param net_group The net group to create the waveform group from.
      * @return ID of new waveform group
