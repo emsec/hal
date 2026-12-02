@@ -186,6 +186,7 @@ All notable changes to this project will be documented in this file.
       * fixed `hawkeye.DetectionConfiguration` and `hawkeye.SBoxDatabase` leaking every instance created from Python, `SBoxDatabase.from_file` leaked 25 KB per call
   * simulation
     * added selecting the nets of the waveforms selected in the waveform viewer in the graph view as well
+    * added `NetlistSimulatorControllerPlugin::get_simulator_controllers()` and an overload taking a filter, also in Python, to find controllers without knowing their IDs, e.g., by the name shown on their waveform viewer tab; controllers restored with a project get new IDs on every load
     * changed adding waveforms, through `Add waveform net` in the toolbar or on the result page of the simulation wizard, to group the waveforms of each pin group the added nets belong to once all nets of the group are shown ungrouped; before, nets added after the simulation always showed up as single waveforms
     * simulation wizard
       * added `Load data from file` to the manual input page, which fills the input table from a SALEAE directory, a VCD or a CSV file so that the data can be edited before simulating

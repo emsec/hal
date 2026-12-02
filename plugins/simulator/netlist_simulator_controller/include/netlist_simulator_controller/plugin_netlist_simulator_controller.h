@@ -144,6 +144,24 @@ namespace hal
          */
         std::shared_ptr<NetlistSimulatorController> simulator_controller_by_id(u32 id) const;
 
+        /**
+         * Get all netlist simulator controllers that currently exist, ordered by their IDs.<br>
+         * The controllers are not owned by the caller.
+         *
+         * @return A vector of controllers.
+         */
+        std::vector<NetlistSimulatorController*> get_simulator_controllers() const;
+
+        /**
+         * Get all netlist simulator controllers that currently exist, ordered by their IDs.<br>
+         * The filter is evaluated on every controller such that the result only contains controllers matching the specified condition.
+         * The controllers are not owned by the caller.
+         *
+         * @param[in] filter - Filter function to be evaluated on each controller.
+         * @return A vector of controllers.
+         */
+        std::vector<NetlistSimulatorController*> get_simulator_controllers(const std::function<bool(const NetlistSimulatorController*)>& filter) const;
+
 
         /**
          * Pointer to simulation controller settings. Use sync() to persist settings.

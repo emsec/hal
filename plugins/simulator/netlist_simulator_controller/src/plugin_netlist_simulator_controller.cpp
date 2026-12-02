@@ -157,6 +157,24 @@ namespace hal
         return std::shared_ptr<NetlistSimulatorController>(ctrl,[](void*){;});
     }
 
+    std::vector<NetlistSimulatorController*> NetlistSimulatorControllerPlugin::get_simulator_controllers() const
+    {
+        return get_simulator_controllers(nullptr);
+    }
+
+    std::vector<NetlistSimulatorController*> NetlistSimulatorControllerPlugin::get_simulator_controllers(const std::function<bool(const NetlistSimulatorController*)>& filter) const
+    {
+        std::vector<NetlistSimulatorController*> retval;
+        for (NetlistSimulatorController* ctrl : NetlistSimulatorControllerMap::instance()->toList())
+        {
+            if (!filter || filter(ctrl))
+            {
+                retval.push_back(ctrl);
+            }
+        }
+        return retval;
+    }
+
     void NetlistSimulatorControllerPlugin::on_unload()
     {
         NetlistSimulatorControllerMap::instance()->shutdown();

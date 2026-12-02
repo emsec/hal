@@ -96,6 +96,39 @@ namespace hal
                 :param int id: The controller-ID.
                 :returns: The controller, or ``None`` if there is no controller with that ID.
                 :rtype: netlist_simulator_controller.NetlistSimulatorController or None
+            )")
+
+            // return_value_policy::reference is required: the default for returned pointers is take_ownership, which
+            // would make Python the owner of every controller in the list.
+            .def("get_simulator_controllers",
+                 py::overload_cast<>(&NetlistSimulatorControllerPlugin::get_simulator_controllers, py::const_),
+                 py::return_value_policy::reference,
+                 R"(
+                Get all netlist simulator controllers that currently exist, ordered by their IDs.
+
+                The controllers are not owned by the returned objects, see ``simulator_controller_by_id``.
+
+                :returns: A list of controllers.
+                :rtype: list[netlist_simulator_controller.NetlistSimulatorController]
+            )")
+
+            .def("get_simulator_controllers",
+                 py::overload_cast<const std::function<bool(const NetlistSimulatorController*)>&>(&NetlistSimulatorControllerPlugin::get_simulator_controllers, py::const_),
+                 py::arg("filter"),
+                 py::return_value_policy::reference,
+                 R"(
+                Get all netlist simulator controllers that currently exist, ordered by their IDs.
+                The filter is evaluated on every controller such that the result only contains controllers matching the specified condition.
+
+                Controller names are not unique, so look up a controller by the name shown on its waveform viewer tab like this::
+
+                    pl_sim.get_simulator_controllers(lambda c: c.get_name() == "sim_controller2")
+
+                The controllers are not owned by the returned objects, see ``simulator_controller_by_id``.
+
+                :param lambda filter: Filter function to be evaluated on each controller.
+                :returns: A list of controllers.
+                :rtype: list[netlist_simulator_controller.NetlistSimulatorController]
             )");
 
         py::class_<NetlistSimulatorController>(m, "NetlistSimulatorController", R"(
