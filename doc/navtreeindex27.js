@@ -1,5 +1,6 @@
 var NAVTREEINDEX27 =
 {
+"classhal_1_1_wave_graphics_canvas.html#a3a018b723837b136f6b48c2fba5bbdfa":[9,0,0,632,0],
 "classhal_1_1_wave_graphics_canvas.html#a3c5465675e71ae311d61190238f35b60":[9,0,0,632,4],
 "classhal_1_1_wave_graphics_canvas.html#a3f506284480db6a1824c6ab8ae8f1a9d":[9,0,0,632,16],
 "classhal_1_1_wave_graphics_canvas.html#a545ce6eb4a1cd5c7511f754781f03943":[9,0,0,632,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX27 =
 "classhal_1_1_wave_tree_model.html#afac9208a02d2bd3797392412eb3a1e19":[9,0,0,649,34],
 "classhal_1_1_wave_tree_model.html#afb21e282c7799e0eb5a07fd1a9894c24":[9,0,0,649,9],
 "classhal_1_1_wave_tree_model.html#afb2ae6577e5af74693c60bee26bda149":[9,0,0,649,16],
-"classhal_1_1_wave_tree_model_1_1_reorder_request.html":[9,0,0,649,0],
-"classhal_1_1_wave_tree_model_1_1_reorder_request.html#a6893ba3c1de38e685f6ce63530596855":[9,0,0,649,0,1]
+"classhal_1_1_wave_tree_model_1_1_reorder_request.html":[9,0,0,649,0]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX36 =
 {
+"include_2hal__core_2netlist_2boolean__function_2simplification_8h.html#a079b46fa168981ee4628cc3b8d01ced9":[10,0,0,0,1,0,1,1],
 "include_2hal__core_2netlist_2boolean__function_2simplification_8h.html#a596c449cefc0ec052c5ce6d8691e825e":[10,0,0,0,1,0,1,0],
 "include_2hal__core_2netlist_2boolean__function_2simplification_8h_source.html":[10,0,0,0,1,0,1],
 "include_2hal__core_2netlist_2boolean__function_2types_8h.html":[10,0,0,0,1,0,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX36 =
 "md_plugins_module_identification__r_e_a_d_m_e.html#autotoc_md28":[4,0],
 "md_plugins_module_identification__r_e_a_d_m_e.html#autotoc_md29":[4,1],
 "md_plugins_module_identification__r_e_a_d_m_e.html#autotoc_md30":[4,2],
-"md_plugins_simulator_hal_simulator_readme.html":[5],
-"md_plugins_simulator_hal_simulator_readme.html#autotoc_md32":[5,0]
+"md_plugins_simulator_hal_simulator_readme.html":[5]
 };

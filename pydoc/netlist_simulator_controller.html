@@ -4,7 +4,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Netlist Simulator Controller &mdash; hal_py v4.5.0-308-g9aa605ef0 documentation</title>
+  <title>Netlist Simulator Controller &mdash; hal_py v4.5.0-311-gd7fdf7b20 documentation</title>
       <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
       <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
   
@@ -27,7 +27,7 @@
             <a href="index.html" class="icon icon-home"> hal_py
           </a>
               <div class="version">
-                v4.5.0-308-g9aa605ef0
+                v4.5.0-311-gd7fdf7b20
               </div>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -306,7 +306,7 @@ Only elements in the simulation set are considered during simulation.</p>
 <ol class="arabic">
 <li><p>add_waveform_group(self: netlist_simulator_controller.NetlistSimulatorController, name: str, nets: List[hal_py.Net]) -&gt; int</p>
 <blockquote>
-<div><p>Add waveform group. Netlist must not be empty. First net in list is considered the lowest significant bit.</p>
+<div><p>Add waveform group. Netlist must not be empty. The first net in the list is the most significant bit of the group value.</p>
 <dl class="field-list simple">
 <dt class="field-odd">param str name</dt>
 <dd class="field-odd"><p>The waveform group name.</p>
@@ -325,7 +325,8 @@ Only elements in the simulation set are considered during simulation.</p>
 </li>
 <li><p>add_waveform_group(self: netlist_simulator_controller.NetlistSimulatorController, pin_group: hal_py.ModulePinGroup) -&gt; int</p>
 <blockquote>
-<div><p>Create a waveform group from the nets of a given module pin group.</p>
+<div><p>Create a waveform group from the nets of a given module pin group.
+The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">param hal_py.ModulePinGroup pin_group</dt>
 <dd class="field-odd"><p>The pin_group to create waveform group from.</p>
@@ -341,7 +342,8 @@ Only elements in the simulation set are considered during simulation.</p>
 </li>
 <li><p>add_waveform_group(self: netlist_simulator_controller.NetlistSimulatorController, gate: hal_py.Gate, pin_group: hal_py.GatePinGroup) -&gt; int</p>
 <blockquote>
-<div><p>Create a waveform group from the nets of a given gate pin group.</p>
+<div><p>Create a waveform group from the nets of a given gate pin group.
+The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one. Pins without a connected net and inout pins are skipped.</p>
 <dl class="field-list simple">
 <dt class="field-odd">param hal_py.Gate</dt>
 <dd class="field-odd"><p>The gate instance the pin_group belongs to.</p>
@@ -360,7 +362,8 @@ Only elements in the simulation set are considered during simulation.</p>
 </li>
 <li><p>add_waveform_group(self: netlist_simulator_controller.NetlistSimulatorController, name: str, pin_group: hal_py.ModulePinGroup) -&gt; int</p>
 <blockquote>
-<div><p>Create a waveform group from the nets of a given module pin group.</p>
+<div><p>Create a waveform group from the nets of a given module pin group.
+The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one.</p>
 <dl class="field-list simple">
 <dt class="field-odd">param str name</dt>
 <dd class="field-odd"><p>The name of the newly created waveform group.</p>

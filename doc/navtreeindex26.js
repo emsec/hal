@@ -1,5 +1,6 @@
 var NAVTREEINDEX26 =
 {
+"classhal_1_1_wave_data_group.html#a35cac6e44d50d83073166dcb1ba358d1":[9,0,0,599,12],
 "classhal_1_1_wave_data_group.html#a4a4ceb854398e92f4db9b5d4b3971d22":[9,0,0,599,7],
 "classhal_1_1_wave_data_group.html#a5c3514f44c7e6e6421ae9bc5705c1611":[9,0,0,599,20],
 "classhal_1_1_wave_data_group.html#a5f9c2d5d44498efe56de29e3c9706036":[9,0,0,599,5],
@@ -248,6 +249,5 @@ var NAVTREEINDEX26 =
 "classhal_1_1_wave_graphics_canvas.html#a0b569dc845f46fdebbf2e960a428f790":[9,0,0,632,14],
 "classhal_1_1_wave_graphics_canvas.html#a1018f2d604935aa1380ccdf4db5ff6ee":[9,0,0,632,6],
 "classhal_1_1_wave_graphics_canvas.html#a107ab9b08c7b8e753ed665b36ee468a6":[9,0,0,632,11],
-"classhal_1_1_wave_graphics_canvas.html#a29fc2c633b5d94999909422aee8eb179":[9,0,0,632,9],
-"classhal_1_1_wave_graphics_canvas.html#a3a018b723837b136f6b48c2fba5bbdfa":[9,0,0,632,0]
+"classhal_1_1_wave_graphics_canvas.html#a29fc2c633b5d94999909422aee8eb179":[9,0,0,632,9]
 };

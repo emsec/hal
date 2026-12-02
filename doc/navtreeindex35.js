@@ -1,5 +1,6 @@
 var NAVTREEINDEX35 =
 {
+"group__file__management.html":[7,1,6],
 "group__gate__lib.html":[7,0,0,4],
 "group__gate__lib__parser.html":[7,0,0,4,0],
 "group__gate__lib__writer.html":[7,0,0,4,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX35 =
 "import__project__dialog_8h_source.html":[10,0,1,9,0,0,13,2],
 "include_2hal__core_2doxy__groups_8h.html":[10,0,0,0,6],
 "include_2hal__core_2doxy__groups_8h_source.html":[10,0,0,0,6],
-"include_2hal__core_2netlist_2boolean__function_2simplification_8h.html":[10,0,0,0,1,0,1],
-"include_2hal__core_2netlist_2boolean__function_2simplification_8h.html#a079b46fa168981ee4628cc3b8d01ced9":[10,0,0,0,1,0,1,1]
+"include_2hal__core_2netlist_2boolean__function_2simplification_8h.html":[10,0,0,0,1,0,1]
 };

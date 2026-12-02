@@ -1,5 +1,6 @@
 var NAVTREEINDEX33 =
 {
+"functions_func.html":[9,3,1,0],
 "functions_func_b.html":[9,3,1,1],
 "functions_func_c.html":[9,3,1,2],
 "functions_func_d.html":[9,3,1,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX33 =
 "gatelibrary__proxy__model_8h.html":[10,0,1,9,0,0,18,7],
 "gatelibrary__proxy__model_8h_source.html":[10,0,1,9,0,0,18,7],
 "gatelibrary__selection_8cpp.html":[10,0,1,9,2,18,8],
-"gatelibrary__selection_8cpp_source.html":[10,0,1,9,2,18,8],
-"gatelibrary__selection_8h.html":[10,0,1,9,0,0,18,8]
+"gatelibrary__selection_8cpp_source.html":[10,0,1,9,2,18,8]
 };
