@@ -146,7 +146,7 @@ namespace hal
             )")
 
             .def("add_waveform_group", py::overload_cast<const std::string&, const std::vector<Net*>&>(&NetlistSimulatorController::add_waveform_group), py::arg("name"), py::arg("nets"), R"(
-                Add waveform group. Netlist must not be empty. First net in list is considered the lowest significant bit.
+                Add waveform group. Netlist must not be empty. The first net in the list is the most significant bit of the group value.
 
                 :param str name: The waveform group name.
                 :param List[hal_py.Net] nets: List of nets for the group.
@@ -156,6 +156,7 @@ namespace hal
 
             .def("add_waveform_group", py::overload_cast<const PinGroup<ModulePin>*>(&NetlistSimulatorController::add_waveform_group), py::arg("pin_group"), R"(
                     Create a waveform group from the nets of a given module pin group.
+                    The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one.
 
                     :param hal_py.ModulePinGroup pin_group: The pin_group to create waveform group from.
                     :return: ID of the new waveform group.
@@ -164,6 +165,7 @@ namespace hal
 
             .def("add_waveform_group", py::overload_cast<const Gate*, const PinGroup<GatePin>*>(&NetlistSimulatorController::add_waveform_group), py::arg("gate"), py::arg("pin_group"), R"(
                     Create a waveform group from the nets of a given gate pin group.
+                    The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one. Pins without a connected net and inout pins are skipped.
 
                     :param hal_py.Gate: The gate instance the pin_group belongs to.
                     :param hal_py.GatePinGroup pin_group: The pin_group to create waveform group from.
@@ -173,6 +175,7 @@ namespace hal
 
             .def("add_waveform_group", py::overload_cast<const std::string&, const PinGroup<ModulePin>*>(&NetlistSimulatorController::add_waveform_group), py::arg("name"), py::arg("pin_group"), R"(
                 Create a waveform group from the nets of a given module pin group.
+                The pins are taken in pin group order, so the pin at the start index of the group is the most significant bit: the lowest index for an ascending pin group, the highest index for a descending one.
 
                 :param str name: The name of the newly created waveform group.
                 :param hal_py.ModulePinGroup pin_group: The pin_group to create waveform group from.

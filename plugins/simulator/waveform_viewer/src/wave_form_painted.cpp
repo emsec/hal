@@ -115,7 +115,9 @@ namespace hal {
 
         float xmax = 0;
         int nbits = 0;
-        for (int iwave : grp->childrenWaveIndex())
+        const QList<int> childrenWaveIndex = grp->childrenWaveIndex();
+        const int nChildren = childrenWaveIndex.size();
+        for (int iwave : childrenWaveIndex)
         {
             if (iwave<0) return false;
             WaveItemIndex wii(iwave, WaveItemIndex::Wire, grp->id());
@@ -138,7 +140,8 @@ namespace hal {
                     return false;
             }
             QMap<float,int> pValues = wi->mPainted.primitiveValues();
-            u32 mask = 1<<nbits;
+            // the first child is the most significant bit, as in WaveDataGroup::recalcData()
+            u32 mask = 1<<(nChildren-nbits-1);
             for (auto it = pValues.constBegin(); it != pValues.constEnd(); ++it)
             {
                 transitionValue[it.key()].setValue(mask,it.value());
