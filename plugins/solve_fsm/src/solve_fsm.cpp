@@ -161,6 +161,12 @@ namespace hal
                             }
 
                             const auto pin_net = ff->get_fan_in_net(pin_var);
+                            if (pin_net == nullptr)
+                            {
+                                return ERR("failed to generate boolean functions of state: the next state of gate " + ff->get_name() + " with ID " + std::to_string(ff->get_id()) + " depends on input pin "
+                                                + pin_var + ", but no net is connected to it.");
+                            }
+
                             BooleanFunction pin_bf;
                             if (auto res = nl_dec.get_subgraph_function(subgraph_gates, pin_net); res.is_error())
                             {
