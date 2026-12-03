@@ -74,11 +74,61 @@ namespace hal
                 :rtype: netlist_simulator_controller.NetlistSimulatorController
             )")
 
-            .def("simulator_controller_by_id", &NetlistSimulatorControllerPlugin::simulator_controller_by_id, py::arg("id"), R"(
-                Share netlist simulator controller instance addressed by id.
+            .def(
+                "simulator_controller_by_id",
+                [](const NetlistSimulatorControllerPlugin& self, u32 id) {
+                    // The C++ function returns a std::shared_ptr with a no-op deleter: the controller stays owned by
+                    // whoever created it, e.g. the waveform viewer. Returning that shared_ptr from the binding lets
+                    // pybind11 move it into the std::unique_ptr holder of NetlistSimulatorController without any check,
+                    // which makes Python a second owner that deletes the controller when the returned object is
+                    // collected. Hand out a non-owning reference instead.
+                    return self.simulator_controller_by_id(id).get();
+                },
+                py::arg("id"),
+                py::return_value_policy::reference,
+                R"(
+                Get the netlist simulator controller with the given ID.
+
+                The controller is not owned by the returned object: it stays with whoever created it, for instance the
+                waveform viewer. Deleting the returned object does not delete the controller, and the object must not
+                be used after the controller has been deleted, e.g., after its tab in the waveform viewer was closed.
 
                 :param int id: The controller-ID.
-                :rtype: netlist_simulator_controller.NetlistSimulatorController
+                :returns: The controller, or ``None`` if there is no controller with that ID.
+                :rtype: netlist_simulator_controller.NetlistSimulatorController or None
+            )")
+
+            // return_value_policy::reference is required: the default for returned pointers is take_ownership, which
+            // would make Python the owner of every controller in the list.
+            .def("get_simulator_controllers",
+                 py::overload_cast<>(&NetlistSimulatorControllerPlugin::get_simulator_controllers, py::const_),
+                 py::return_value_policy::reference,
+                 R"(
+                Get all netlist simulator controllers that currently exist, ordered by their IDs.
+
+                The controllers are not owned by the returned objects, see ``simulator_controller_by_id``.
+
+                :returns: A list of controllers.
+                :rtype: list[netlist_simulator_controller.NetlistSimulatorController]
+            )")
+
+            .def("get_simulator_controllers",
+                 py::overload_cast<const std::function<bool(const NetlistSimulatorController*)>&>(&NetlistSimulatorControllerPlugin::get_simulator_controllers, py::const_),
+                 py::arg("filter"),
+                 py::return_value_policy::reference,
+                 R"(
+                Get all netlist simulator controllers that currently exist, ordered by their IDs.
+                The filter is evaluated on every controller such that the result only contains controllers matching the specified condition.
+
+                Controller names are not unique, so look up a controller by the name shown on its waveform viewer tab like this::
+
+                    pl_sim.get_simulator_controllers(lambda c: c.get_name() == "sim_controller2")
+
+                The controllers are not owned by the returned objects, see ``simulator_controller_by_id``.
+
+                :param lambda filter: Filter function to be evaluated on each controller.
+                :returns: A list of controllers.
+                :rtype: list[netlist_simulator_controller.NetlistSimulatorController]
             )");
 
         py::class_<NetlistSimulatorController>(m, "NetlistSimulatorController", R"(
