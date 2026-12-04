@@ -90,6 +90,13 @@ namespace hal
         explicit ModuleModel(QObject* parent = nullptr);
 
         /**
+         * The role under which data() returns the kind of an item, its ModuleItem::TreeItemType as int. Proxy models
+         * pass the role on, so the kind can be read from a model index without knowing the classes behind it.
+         * Qt::UserRole itself is not used, since SelectionTreeProxyModel reads it as a flag for sorting.
+         */
+        static constexpr int sTreeItemTypeRole = Qt::UserRole + 1;
+
+        /**
          * Destructor.
          */
         ~ModuleModel();
@@ -170,6 +177,15 @@ namespace hal
          * @param gates std::vector of gates to be added to the item model.
         */
         void populateFromGatelist(const std::vector<Gate*>& gates);
+
+        /**
+         * Clears current tree item model and repopulates it with the content of a grouping: its modules, gates and
+         * nets are added to the root of the tree as populateTree() does. If there is no grouping with the given id
+         * the item model is left empty.
+         *
+         * @param groupingId - The id of the grouping.
+         */
+        void populateFromGrouping(u32 groupingId);
 
         /**
          * Lists the nets that belong to no module as top-level items next to the modules passed to populateTree():

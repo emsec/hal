@@ -1,9 +1,11 @@
 #pragma once
 
 #include "hal_core/defines.h"
+#include "gui/module_context_menu/module_tree_clipboard.h"
 
 #include <QMenu>
 #include <QSet>
+#include <functional>
 
 namespace hal {
     /**
@@ -17,8 +19,11 @@ namespace hal {
              * 
              * @param contextMenu - The QMenu to which the actions are added to.
              * @param id - The id of the module on which the actions will operate.
+             * @param treeToClipboard - If set, the "To clipboard" submenu gets one entry per format to copy the tree below
+             *                          the module. It is called with the format the user has chosen. Widgets that show no
+             *                          module tree leave it empty.
              */
-            static void addModuleSubmenu(QMenu* contextMenu, u32 id);
+            static void addModuleSubmenu(QMenu* contextMenu, u32 id, const std::function<void(ModuleTreeClipboard::Format)>& treeToClipboard = nullptr);
             /**
              * Adds general context menu actions for a specified gate.
              * 

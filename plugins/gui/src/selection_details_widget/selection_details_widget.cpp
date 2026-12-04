@@ -36,6 +36,7 @@
 #include <QVBoxLayout>
 #include <QShortcut>
 #include <QSplitter>
+#include <QToolButton>
 #include <QListWidget>
 #include <QLineEdit>
 #include <QMenu>
@@ -58,7 +59,8 @@ namespace hal
     SelectionDetailsWidget::SelectionDetailsWidget(QWidget* parent)
         : ContentWidget("Selection Details", parent), mNumberSelectedItems(0),
           mSelectionToGrouping(new QAction),
-          mSelectionToModule(new QAction)
+          mSelectionToModule(new QAction),
+          mTreeToClipboardAction(new QAction(this))
     {
         //needed to load the properties
         ensurePolished();
@@ -141,6 +143,12 @@ namespace hal
         mSelectionToGrouping->setIcon(gui_utility::getStyledSvgIcon(mDisabledIconStyle, mToGroupingIconPath));
         mSelectionToModule->setIcon(gui_utility::getStyledSvgIcon(mDisabledIconStyle, mToModuleIconPath));
         canMoveToModule(0);
+
+        mTreeToClipboardAction->setToolTip("Copy visible selection tree to clipboard");
+        QMenu* treeToClipboardMenu = new QMenu(this);
+        ModuleTreeClipboard::addFormatActions(treeToClipboardMenu, "Visible selection tree", [this](ModuleTreeClipboard::Format format) { treeToClipboard(format); });
+        mTreeToClipboardAction->setMenu(treeToClipboardMenu);
+        enableTreeToClipboard(false);    // enable upon first non-zero selection
 
         mSearchAction->setToolTip("Search");
         enableSearchbar(false);  // enable upon first non-zero selection
@@ -276,6 +284,20 @@ namespace hal
         }
         mSearchAction->setEnabled(enable);
     }
+
+    void SelectionDetailsWidget::enableTreeToClipboard(bool enable)
+    {
+        QString iconStyle = enable ? mToClipboardIconStyle : mDisabledIconStyle;
+        mTreeToClipboardAction->setIcon(gui_utility::getStyledSvgIcon(iconStyle, mToClipboardIconPath));
+        mTreeToClipboardAction->setEnabled(enable);
+    }
+
+    void SelectionDetailsWidget::treeToClipboard(ModuleTreeClipboard::Format format)
+    {
+        QString content = ModuleTreeClipboard::toString(mSelectionTreeView->model(), mSelectionTreeView->rootIndex(), ModuleTreeClipboard::Scope::Children, format);
+        ModuleTreeClipboard::copyToClipboard(content, format);
+    }
+
     void SelectionDetailsWidget::canMoveToModule(int nodes)
     {
         QString iconStyle = nodes > 0
@@ -316,6 +338,7 @@ namespace hal
 
             canMoveToModule(gSelectionRelay->numberSelectedNodes());
             enableSearchbar(true);
+            enableTreeToClipboard(true);
 
             bool toModuleEnabled = gContentManager->getGraphTabWidget()->isSelectMode();
             mSelectionToGrouping->setEnabled(true);
@@ -334,6 +357,7 @@ namespace hal
             mSelectionTreeView->populate(false);
             canMoveToModule(0);
             enableSearchbar(false);
+            enableTreeToClipboard(false);
             mSelectionToGrouping->setDisabled(true);
             mSelectionToModule->setDisabled(true);
             mSelectionToGrouping->setIcon(gui_utility::getStyledSvgIcon(mDisabledIconStyle, mToGroupingIconPath));
@@ -461,6 +485,14 @@ namespace hal
         toolbar->addAction(mSelectionToGrouping);
         toolbar->addAction(mSelectionToModule);
         toolbar->addAction(mSearchAction);
+        toolbar->addAction(mTreeToClipboardAction);
+
+        // a click on the button opens the menu with the formats right away
+        QToolButton* treeToClipboardButton = qobject_cast<QToolButton*>(toolbar->widgetForAction(mTreeToClipboardAction));
+        if (treeToClipboardButton)
+        {
+            treeToClipboardButton->setPopupMode(QToolButton::InstantPopup);
+        }
     }
 
     SelectionTreeView* SelectionDetailsWidget::selectionTreeView()
@@ -546,5 +578,25 @@ namespace hal
     void SelectionDetailsWidget::setToModuleIconStyle(const QString& style)
     {
         mToModuleIconStyle = style;
+    }
+
+    QString SelectionDetailsWidget::toClipboardIconPath() const
+    {
+        return mToClipboardIconPath;
+    }
+
+    QString SelectionDetailsWidget::toClipboardIconStyle() const
+    {
+        return mToClipboardIconStyle;
+    }
+
+    void SelectionDetailsWidget::setToClipboardIconPath(const QString& path)
+    {
+        mToClipboardIconPath = path;
+    }
+
+    void SelectionDetailsWidget::setToClipboardIconStyle(const QString& style)
+    {
+        mToClipboardIconStyle = style;
     }
 }

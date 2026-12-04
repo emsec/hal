@@ -14,7 +14,7 @@
 #include <QInputDialog>
 
 namespace hal {
-    void ModuleContextMenu::addModuleSubmenu(QMenu* contextMenu, u32 id)
+    void ModuleContextMenu::addModuleSubmenu(QMenu* contextMenu, u32 id, const std::function<void(ModuleTreeClipboard::Format)>& treeToClipboard)
     {
         QAction* act;
         Module* module = gNetlist->get_module_by_id(id);
@@ -39,6 +39,10 @@ namespace hal {
             [id]()
             {QApplication::clipboard()->setText(PyCodeProvider::pyCodeModule(id));}
         );
+        if (treeToClipboard)
+        {
+            ModuleTreeClipboard::addFormatActions(sm, "Module tree", treeToClipboard);
+        }
         sm = contextMenu->addMenu("  Change …");
         sm->addAction("Module name",
            [id]()

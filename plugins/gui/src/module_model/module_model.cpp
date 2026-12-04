@@ -6,6 +6,7 @@
 #include "gui/python/py_code_provider.h"
 
 #include "hal_core/netlist/gate.h"
+#include "hal_core/netlist/grouping.h"
 #include "hal_core/netlist/net.h"
 #include <QMimeData>
 #include <QIODevice>
@@ -88,6 +89,8 @@ namespace hal
                 return index.column() == 1
                         ? Qt::AlignRight
                         : Qt::AlignLeft;
+            case sTreeItemTypeRole:
+                return static_cast<int>(item->getType());
             default:
                 return QVariant();
         }
@@ -220,6 +223,21 @@ namespace hal
 
         setIsModifying(false);
         endResetModel();
+    }
+
+    void ModuleModel::populateFromGrouping(u32 groupingId)
+    {
+        Grouping* grouping = gNetlist->get_grouping_by_id(groupingId);
+        if (!grouping)
+        {
+            populateTree();
+            return;
+        }
+
+        QVector<u32> modIds  = QtCompat::stdVectorToVector<u32>(grouping->get_module_ids());
+        QVector<u32> gateIds = QtCompat::stdVectorToVector<u32>(grouping->get_gate_ids());
+        QVector<u32> netIds  = QtCompat::stdVectorToVector<u32>(grouping->get_net_ids());
+        populateTree(modIds, gateIds, netIds);
     }
 
     void ModuleModel::populateTree(const QVector<u32>& modIds, const QVector<u32>& gateIds, const QVector<u32>& netIds)
