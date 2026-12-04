@@ -263,6 +263,7 @@ namespace hal
         QShortcut* mShortCutDeleteItem;
 
         void enableDeleteAction(bool enable);
+        void enableRenameAction(bool enable);
 
         ModuleItem* getModuleItemFromIndex(const QModelIndex& index);
 
