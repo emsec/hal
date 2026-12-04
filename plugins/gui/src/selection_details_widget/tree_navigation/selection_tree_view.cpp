@@ -104,7 +104,10 @@ namespace hal
             ModuleItem::TreeItemType type = item->getType();
 
             if(type == ModuleItem::TreeItemType::Module)
-                ModuleContextMenu::addModuleSubmenu(&menu, id);
+            {
+                QPersistentModelIndex clickedRow(index);
+                ModuleContextMenu::addModuleSubmenu(&menu, id, [clickedRow](ModuleTreeClipboard::Format format) { ModuleTreeClipboard::copySubtree(clickedRow, format); });
+            }
             else if(type == ModuleItem::TreeItemType::Gate)
                 ModuleContextMenu::addGateSubmenu(&menu, id);
             else if(type == ModuleItem::TreeItemType::Net)
@@ -144,11 +147,7 @@ namespace hal
         }
         else
         {
-            Grouping* grouping = gNetlist->get_grouping_by_id(groupingId);
-            QVector<u32> modIds  = QtCompat::stdVectorToVector<u32>(grouping->get_module_ids());
-            QVector<u32> gateIds = QtCompat::stdVectorToVector<u32>(grouping->get_gate_ids());
-            QVector<u32> netIds  = QtCompat::stdVectorToVector<u32>(grouping->get_net_ids());
-            treeModel->populateTree(modIds, gateIds, netIds);
+            treeModel->populateFromGrouping(groupingId);
         }
 
         if (mVisible)

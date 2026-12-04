@@ -26,6 +26,7 @@
 #pragma once
 
 #include "gui/content_widget/content_widget.h"
+#include "gui/module_context_menu/module_tree_clipboard.h"
 #include "gui/module_model/module_model.h"
 #include "gui/selection_details_widget/tree_navigation/selection_tree_proxy.h"
 #include <QShortcut>
@@ -68,6 +69,8 @@ namespace hal
         Q_PROPERTY(QString toGroupingIconStyle READ toGroupingIconStyle WRITE setToGroupingIconStyle)
         Q_PROPERTY(QString toModuleIconPath READ toModuleIconPath WRITE setToModuleIconPath)
         Q_PROPERTY(QString toModuleIconStyle READ toModuleIconStyle WRITE setToModuleIconStyle)
+        Q_PROPERTY(QString toClipboardIconPath READ toClipboardIconPath WRITE setToClipboardIconPath)
+        Q_PROPERTY(QString toClipboardIconStyle READ toClipboardIconStyle WRITE setToClipboardIconStyle)
 
     public:
 
@@ -206,6 +209,34 @@ namespace hal
          * @param style - The new style.
          */
         void setToModuleIconStyle(const QString &style);
+
+        /**
+         * Q_PROPERTY READ function for the "to clipboard"-icon path.
+         *
+         * @return The "to clipboard" icon path.
+         */
+        QString toClipboardIconPath() const;
+
+        /**
+         * Q_PROPERTY READ function for the "to clipboard"-icon style.
+         *
+         * @return The "to clipboard" icon style.
+         */
+        QString toClipboardIconStyle() const;
+
+        /**
+         * Q_PROPERTY WRITE function for the "to clipboard"-icon path.
+         *
+         * @param path - The new path.
+         */
+        void setToClipboardIconPath(const QString& path);
+
+        /**
+         * Q_PROPERTY WRITE function for the "to clipboard"-icon style.
+         *
+         * @param style - The new style.
+         */
+        void setToClipboardIconStyle(const QString& style);
         ///@}
         
         /**
@@ -307,6 +338,7 @@ namespace hal
 
         QAction* mSelectionToGrouping;
         QAction* mSelectionToModule;
+        QAction* mTreeToClipboardAction;
 
         QString mDisabledIconStyle;
 
@@ -319,9 +351,27 @@ namespace hal
         
         QString mToModuleIconPath;
         QString mToModuleIconStyle;
-        
+
+        QString mToClipboardIconPath;
+        QString mToClipboardIconStyle;
+
         void canMoveToModule(int nodes);
         void enableSearchbar(bool enable);
+
+        /**
+         * Enables or disables the action that copies the selection tree to the clipboard and sets its icon accordingly.
+         *
+         * @param enable - `true` to enable the action, `false` to disable it.
+         */
+        void enableTreeToClipboard(bool enable);
+
+        /**
+         * Copies all rows the selection tree shows to the clipboard, independent of the selected row. The search
+         * filter applies, collapsed branches are included.
+         *
+         * @param format - The format to copy the tree in.
+         */
+        void treeToClipboard(ModuleTreeClipboard::Format format);
 
         static const QString sAddToGrouping;
 
