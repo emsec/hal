@@ -1,16 +1,16 @@
 var searchData=
 [
-  ['undoavailable_44710',['undoAvailable',['https://doc.qt.io/qt-5/qlineedit.html#undoAvailable-prop',1,'QLineEdit']]],
-  ['undolimit_44711',['undoLimit',['https://doc.qt.io/qt-5/qundostack.html#undoLimit-prop',1,'QUndoStack']]],
-  ['undoredoenabled_44712',['undoRedoEnabled',['https://doc.qt.io/qt-5/qtextdocument.html#undoRedoEnabled-prop',1,'QTextDocument::undoRedoEnabled()'],['https://doc.qt.io/qt-5/qplaintextedit.html#undoRedoEnabled-prop',1,'QPlainTextEdit::undoRedoEnabled()'],['https://doc.qt.io/qt-5/qtextbrowser.html#undoRedoEnabled-prop',1,'QTextBrowser::undoRedoEnabled()'],['https://doc.qt.io/qt-5/qtextedit.html#undoRedoEnabled-prop',1,'QTextEdit::undoRedoEnabled()']]],
-  ['undotext_44713',['undoText',['https://doc.qt.io/qt-5/qundostack.html#undoText-prop',1,'QUndoStack']]],
-  ['unifiedtitleandtoolbaronmac_44714',['unifiedTitleAndToolBarOnMac',['https://doc.qt.io/qt-5/qmainwindow.html#unifiedTitleAndToolBarOnMac-prop',1,'QMainWindow']]],
-  ['uniformitemsizes_44715',['uniformItemSizes',['https://doc.qt.io/qt-5/qlistview.html#uniformItemSizes-prop',1,'QListView']]],
-  ['uniformrowheights_44716',['uniformRowHeights',['https://doc.qt.io/qt-5/qtreeview.html#uniformRowHeights-prop',1,'QTreeView']]],
-  ['updateinterval_44717',['updateInterval',['https://doc.qt.io/qt-5/qtimeline.html#updateInterval-prop',1,'QTimeLine']]],
-  ['updatesenabled_44718',['updatesEnabled',['https://doc.qt.io/qt-5/qwidget.html#updatesEnabled-prop',1,'QWidget']]],
-  ['usedesignmetrics_44719',['useDesignMetrics',['https://doc.qt.io/qt-5/qtextdocument.html#useDesignMetrics-prop',1,'QTextDocument']]],
-  ['usehovereffects_44720',['useHoverEffects',['https://doc.qt.io/qt-5/qstylehints.html#useHoverEffects-prop',1,'QStyleHints']]],
-  ['usertlextensions_44721',['useRtlExtensions',['https://doc.qt.io/qt-5/qstylehints.html#useRtlExtensions-prop',1,'QStyleHints']]],
-  ['usesscrollbuttons_44722',['usesScrollButtons',['https://doc.qt.io/qt-5/qtabbar.html#usesScrollButtons-prop',1,'QTabBar::usesScrollButtons()'],['https://doc.qt.io/qt-5/qtabwidget.html#usesScrollButtons-prop',1,'QTabWidget::usesScrollButtons()']]]
+  ['undoavailable_44745',['undoAvailable',['https://doc.qt.io/qt-5/qlineedit.html#undoAvailable-prop',1,'QLineEdit']]],
+  ['undolimit_44746',['undoLimit',['https://doc.qt.io/qt-5/qundostack.html#undoLimit-prop',1,'QUndoStack']]],
+  ['undoredoenabled_44747',['undoRedoEnabled',['https://doc.qt.io/qt-5/qtextdocument.html#undoRedoEnabled-prop',1,'QTextDocument::undoRedoEnabled()'],['https://doc.qt.io/qt-5/qplaintextedit.html#undoRedoEnabled-prop',1,'QPlainTextEdit::undoRedoEnabled()'],['https://doc.qt.io/qt-5/qtextbrowser.html#undoRedoEnabled-prop',1,'QTextBrowser::undoRedoEnabled()'],['https://doc.qt.io/qt-5/qtextedit.html#undoRedoEnabled-prop',1,'QTextEdit::undoRedoEnabled()']]],
+  ['undotext_44748',['undoText',['https://doc.qt.io/qt-5/qundostack.html#undoText-prop',1,'QUndoStack']]],
+  ['unifiedtitleandtoolbaronmac_44749',['unifiedTitleAndToolBarOnMac',['https://doc.qt.io/qt-5/qmainwindow.html#unifiedTitleAndToolBarOnMac-prop',1,'QMainWindow']]],
+  ['uniformitemsizes_44750',['uniformItemSizes',['https://doc.qt.io/qt-5/qlistview.html#uniformItemSizes-prop',1,'QListView']]],
+  ['uniformrowheights_44751',['uniformRowHeights',['https://doc.qt.io/qt-5/qtreeview.html#uniformRowHeights-prop',1,'QTreeView']]],
+  ['updateinterval_44752',['updateInterval',['https://doc.qt.io/qt-5/qtimeline.html#updateInterval-prop',1,'QTimeLine']]],
+  ['updatesenabled_44753',['updatesEnabled',['https://doc.qt.io/qt-5/qwidget.html#updatesEnabled-prop',1,'QWidget']]],
+  ['usedesignmetrics_44754',['useDesignMetrics',['https://doc.qt.io/qt-5/qtextdocument.html#useDesignMetrics-prop',1,'QTextDocument']]],
+  ['usehovereffects_44755',['useHoverEffects',['https://doc.qt.io/qt-5/qstylehints.html#useHoverEffects-prop',1,'QStyleHints']]],
+  ['usertlextensions_44756',['useRtlExtensions',['https://doc.qt.io/qt-5/qstylehints.html#useRtlExtensions-prop',1,'QStyleHints']]],
+  ['usesscrollbuttons_44757',['usesScrollButtons',['https://doc.qt.io/qt-5/qtabbar.html#usesScrollButtons-prop',1,'QTabBar::usesScrollButtons()'],['https://doc.qt.io/qt-5/qtabwidget.html#usesScrollButtons-prop',1,'QTabWidget::usesScrollButtons()']]]
 ];
