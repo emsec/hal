@@ -74,11 +74,28 @@ namespace hal
                 :rtype: netlist_simulator_controller.NetlistSimulatorController
             )")
 
-            .def("simulator_controller_by_id", &NetlistSimulatorControllerPlugin::simulator_controller_by_id, py::arg("id"), R"(
-                Share netlist simulator controller instance addressed by id.
+            .def(
+                "simulator_controller_by_id",
+                [](const NetlistSimulatorControllerPlugin& self, u32 id) {
+                    // The C++ function returns a std::shared_ptr with a no-op deleter: the controller stays owned by
+                    // whoever created it, e.g. the waveform viewer. Returning that shared_ptr from the binding lets
+                    // pybind11 move it into the std::unique_ptr holder of NetlistSimulatorController without any check,
+                    // which makes Python a second owner that deletes the controller when the returned object is
+                    // collected. Hand out a non-owning reference instead.
+                    return self.simulator_controller_by_id(id).get();
+                },
+                py::arg("id"),
+                py::return_value_policy::reference,
+                R"(
+                Get the netlist simulator controller with the given ID.
+
+                The controller is not owned by the returned object: it stays with whoever created it, for instance the
+                waveform viewer. Deleting the returned object does not delete the controller, and the object must not
+                be used after the controller has been deleted, e.g., after its tab in the waveform viewer was closed.
 
                 :param int id: The controller-ID.
-                :rtype: netlist_simulator_controller.NetlistSimulatorController
+                :returns: The controller, or ``None`` if there is no controller with that ID.
+                :rtype: netlist_simulator_controller.NetlistSimulatorController or None
             )");
 
         py::class_<NetlistSimulatorController>(m, "NetlistSimulatorController", R"(
