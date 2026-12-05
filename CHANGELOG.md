@@ -186,6 +186,7 @@ All notable changes to this project will be documented in this file.
       * fixed `hawkeye.DetectionConfiguration` and `hawkeye.SBoxDatabase` leaking every instance created from Python, `SBoxDatabase.from_file` leaked 25 KB per call
   * simulation
     * added selecting the nets of the waveforms selected in the waveform viewer in the graph view as well
+    * added `NetlistSimulatorControllerPlugin::get_simulator_controllers()` and an overload taking a filter, also in Python, to find controllers without knowing their IDs, e.g., by the name shown on their waveform viewer tab; controllers restored with a project get new IDs on every load
     * changed adding waveforms, through `Add waveform net` in the toolbar or on the result page of the simulation wizard, to group the waveforms of each pin group the added nets belong to once all nets of the group are shown ungrouped; before, nets added after the simulation always showed up as single waveforms
     * simulation wizard
       * added `Load data from file` to the manual input page, which fills the input table from a SALEAE directory, a VCD or a CSV file so that the data can be edited before simulating
@@ -200,6 +201,7 @@ All notable changes to this project will be documented in this file.
     * bugfixes
       * fixed the debug dump of the SALEAE directory that was printed to the console whenever waveforms were loaded
       * fixed the waveform viewer keeping the tab of a simulation controller that was deleted, e.g., from Python, and dereferencing the deleted controller from it
+      * fixed `simulator_controller_by_id` in Python taking ownership of the controller it returns, so that dropping the returned object deleted a controller still owned by the waveform viewer or another plugin, closed its tab, and left the owner with a dangling pointer that crashed HAL later; it now returns a non-owning reference
       * fixed the waveform viewer keeping the waveforms and groups of a simulation controller in its tab after the controller was reset, e.g., by the simulation wizard, and crashing on the next selection in the graph view
       * fixed the value of a waveform group being computed with the first net as LSB in `WaveDataGroup::recalcData`, `WaveDataProviderGroup` and `WaveGroupValue` while the rest of the viewer takes the first net as MSB, so the same group showed different values depending on where it was evaluated
       * fixed a net that belongs to several simulated pin groups being grouped into whichever of them came first in an unordered set; module pin groups still take precedence over gate pin groups, followed by groups whose pins are all outputs and then by the alphabetically first name, ignoring case. Computing the net groups again no longer adds them a second time
