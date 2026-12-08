@@ -14,5 +14,4 @@ if(PL_DATAFLOW OR BUILD_ALL_PLUGINS)
                    )
 
     add_subdirectory(test)
-		 
 endif()

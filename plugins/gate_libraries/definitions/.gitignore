@@ -10,5 +10,7 @@
 !NanGate_15nm_OCL.hgl
 !NangateOpenCellLibrary.hgl
 !syn_65nm.hgl
+!helper_libs/
 !helper_libs/aoixm_hal_i4.hgl
 !helper_libs/im_hal_i4.hgl
+!.gitignore
