@@ -27,7 +27,6 @@
 
 #include "hal_core/defines.h"
 
-#include <QList>
 #include <QModelIndex>
 #include <QPersistentModelIndex>
 #include <QString>
@@ -69,17 +68,6 @@ namespace hal
         };
 
         /**
-         * A grouping together with the tree of its content, as the 'Show content' dialog of the Groupings widget
-         * displays it.
-         */
-        struct GroupingTree
-        {
-            u32 id;                               ///< the ID of the grouping
-            QString name;                         ///< the name of the grouping
-            const QAbstractItemModel* content;    ///< the model that holds the content of the grouping at its top level
-        };
-
-        /**
          * Formats a tree as plain text, one line per row, with the branches drawn like the `tree` command does. Every
          * line ends with a line break. Rows at the top level are not indented.
          *
@@ -113,31 +101,32 @@ namespace hal
         static QString toString(const QAbstractItemModel* model, const QModelIndex& index, Scope scope, Format format);
 
         /**
-         * Formats groupings as plain text. Every grouping is a row at the top level, e.g.,
-         * `grouping inputs (id 1)`, with the tree of its content below it, see toText().
+         * Formats a single grouping in the given format, the grouping itself as a row, e.g., `grouping inputs (id 1)`,
+         * with the tree of its content below it. The content is read while the function runs only, so that the caller
+         * can fill the same model with the next grouping afterwards.
          *
-         * @param groupings - The groupings in the order they are formatted.
-         * @returns the formatted groupings, an empty string if the list is empty.
-         */
-        static QString groupingsToText(const QList<GroupingTree>& groupings);
-
-        /**
-         * Formats groupings as HTML fragment of nested lists. Every grouping is an item of the outermost list with
-         * the class `grouping`, with the lists of its content nested into it, see toHtml().
+         * As plain text the grouping is a row at the top level, see toText(). As HTML it is a list item with the class
+         * `grouping` that has the lists of its content nested into it, see toHtml(). The items of all groupings have
+         * to be concatenated and passed to wrapGroupings() to get a complete fragment.
          *
-         * @param groupings - The groupings in the order they are formatted.
-         * @returns the formatted groupings, an empty string if the list is empty.
-         */
-        static QString groupingsToHtml(const QList<GroupingTree>& groupings);
-
-        /**
-         * Formats groupings in the given format, see groupingsToText() and groupingsToHtml().
-         *
-         * @param groupings - The groupings in the order they are formatted.
+         * @param id - The ID of the grouping.
+         * @param name - The name of the grouping.
+         * @param content - The model that holds the content of the grouping at its top level, as the 'Show content'
+         *                  dialog of the Groupings widget displays it. A `nullptr` stands for no content.
          * @param format - The format of the result.
-         * @returns the formatted groupings, an empty string if the list is empty.
+         * @returns the formatted grouping.
          */
-        static QString groupingsToString(const QList<GroupingTree>& groupings, Format format);
+        static QString groupingToString(u32 id, const QString& name, const QAbstractItemModel* content, Format format);
+
+        /**
+         * Completes the concatenated results of groupingToString(). HTML items are enclosed by the outermost list
+         * with the class `hal-module-tree`, plain text is complete as it is.
+         *
+         * @param groupings - The formatted groupings in the order they are shown.
+         * @param format - The format the groupings have been formatted in.
+         * @returns the formatted groupings, an empty string if there is no grouping.
+         */
+        static QString wrapGroupings(const QString& groupings, Format format);
 
         /**
          * Puts a formatted tree on the clipboard. HTML is offered to other applications both as HTML and as plain
