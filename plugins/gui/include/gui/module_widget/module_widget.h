@@ -269,6 +269,7 @@ namespace hal
         QShortcut* mShortCutDeleteItem;
 
         void enableDeleteAction(bool enable);
+        void enableRenameAction(bool enable);
 
         /**
          * Copies all rows the tree view shows to the clipboard, independent of the selected row. The gate and net

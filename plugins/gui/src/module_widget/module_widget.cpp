@@ -1,12 +1,10 @@
 #include "gui/module_widget/module_widget.h"
 
 #include "gui/graph_widget/contexts/graph_context.h"
-#include "gui/context_manager_widget/context_manager_widget.h"
 #include "gui/gui_globals.h"
 #include "gui/gui_utils/graphics.h"
 #include "gui/toolbar/toolbar.h"
 #include "gui/module_model/module_proxy_model.h"
-#include "gui/user_action/action_rename_object.h"
 #include "hal_core/netlist/gate.h"
 #include "hal_core/netlist/module.h"
 #include "hal_core/netlist/net.h"
@@ -49,7 +47,8 @@ namespace hal
         mToggleNetsAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mHideNetsIconPath));
         mToggleGatesAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mHideGatesIconPath));
         mSearchAction->setIcon(gui_utility::getStyledSvgIcon(mSearchIconStyle, mSearchIconPath));
-        mRenameAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mRenameIconPath));
+        mRenameAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mRenameIconPath, mDisabledIconStyle));
+        mDeleteAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mDeleteIconPath, mDisabledIconStyle));
         mToggleExpandTreeAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mExpandedIconPath));
         mTreeToClipboardAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mToClipboardIconPath));
 
@@ -88,6 +87,7 @@ namespace hal
         mSearchbar->hide();
 
         enableDeleteAction(false); // enable upon selected module
+        enableRenameAction(false); // enable upon any selction
         mIgnoreSelectionChange = false;
 
         gSelectionRelay->registerSender(this, name());
@@ -126,7 +126,11 @@ namespace hal
     void ModuleWidget::enableDeleteAction(bool enable)
     {
         mDeleteAction->setEnabled(enable);
-        mDeleteAction->setIcon(gui_utility::getStyledSvgIcon(enable?mActiveIconStyle:mDisabledIconStyle, mDeleteIconPath));
+    }
+
+    void ModuleWidget::enableRenameAction(bool enable)
+    {
+        mRenameAction->setEnabled(enable);
     }
 
     void ModuleWidget::handleToggleNetsClicked()
@@ -170,6 +174,7 @@ namespace hal
     void ModuleWidget::handleRenameClicked()
     {
         ModuleItem* item = getModuleItemFromIndex(mTreeView->currentIndex());
+        if (!item) return;
         gNetlistRelay->changeElementNameDialog(item->getType(), item->id());
     }
 
@@ -270,6 +275,7 @@ namespace hal
     void ModuleWidget::handleCurrentChanged(const QModelIndex& current, const QModelIndex& previous)
     {
         Q_UNUSED(previous);
+        enableRenameAction(current.isValid());
         ModuleItem* mi = getModuleItemFromIndex(current);
         if (!mi)
             enableDeleteAction(false);
@@ -289,6 +295,7 @@ namespace hal
         gSelectionRelay->clear();
 
         QModelIndexList current_selection = mTreeView->selectionModel()->selectedIndexes();
+        enableRenameAction(!current_selection.isEmpty() || !mTreeView->currentIndex().isValid());
 
         QSet<int> selectedMods;
         QSet<int> selectedGats;
