@@ -36,7 +36,6 @@
 #include <QVBoxLayout>
 #include <QShortcut>
 #include <QSplitter>
-#include <QToolButton>
 #include <QListWidget>
 #include <QLineEdit>
 #include <QMenu>
@@ -485,14 +484,7 @@ namespace hal
         toolbar->addAction(mSelectionToGrouping);
         toolbar->addAction(mSelectionToModule);
         toolbar->addAction(mSearchAction);
-        toolbar->addAction(mTreeToClipboardAction);
-
-        // a click on the button opens the menu with the formats right away
-        QToolButton* treeToClipboardButton = qobject_cast<QToolButton*>(toolbar->widgetForAction(mTreeToClipboardAction));
-        if (treeToClipboardButton)
-        {
-            treeToClipboardButton->setPopupMode(QToolButton::InstantPopup);
-        }
+        toolbar->addMenuAction(mTreeToClipboardAction);
     }
 
     SelectionTreeView* SelectionDetailsWidget::selectionTreeView()
