@@ -53,6 +53,13 @@ namespace hal
         void addSpacer();
 
         /**
+         * Adds an action that owns a menu. A click on its button opens the menu right away.
+         *
+         * @param action - The action to add, its menu must be set already
+         */
+        void addMenuAction(QAction* action);
+
+        /**
          * Re-initializes the appearance of the Toolbar.
          */
         void repolish();

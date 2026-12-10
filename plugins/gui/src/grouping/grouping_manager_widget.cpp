@@ -33,7 +33,6 @@
 #include <QShortcut>
 #include <QSize>
 #include <QStringList>
-#include <QToolButton>
 #include <QVBoxLayout>
 #include <unordered_set>
 #include <vector>
@@ -686,14 +685,7 @@ namespace hal
         toolbar->addAction(mDeleteAction);
         toolbar->addAction(mSearchAction);
         toolbar->addAction(mTableAction);
-        toolbar->addAction(mToClipboardAction);
-
-        // a click on the button opens the menu with the formats right away
-        QToolButton* toClipboardButton = qobject_cast<QToolButton*>(toolbar->widgetForAction(mToClipboardAction));
-        if (toClipboardButton)
-        {
-            toClipboardButton->setPopupMode(QToolButton::InstantPopup);
-        }
+        toolbar->addMenuAction(mToClipboardAction);
 
         mSearchAction->setEnabled(mGroupingTableModel->rowCount() > 0);
     }

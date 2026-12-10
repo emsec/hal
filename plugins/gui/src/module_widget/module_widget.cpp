@@ -21,7 +21,6 @@
 #include <QScrollBar>
 #include <QSet>
 #include <QShortcut>
-#include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
 
@@ -186,14 +185,7 @@ namespace hal
         toolbar->addAction(mDeleteAction);
         toolbar->addAction(mSearchAction);
         toolbar->addAction(mToggleExpandTreeAction);
-        toolbar->addAction(mTreeToClipboardAction);
-
-        // a click on the button opens the menu with the formats right away
-        QToolButton* treeToClipboardButton = qobject_cast<QToolButton*>(toolbar->widgetForAction(mTreeToClipboardAction));
-        if (treeToClipboardButton)
-        {
-            treeToClipboardButton->setPopupMode(QToolButton::InstantPopup);
-        }
+        toolbar->addMenuAction(mTreeToClipboardAction);
     }
 
     void ModuleWidget::treeToClipboard(ModuleTreeClipboard::Format format)
