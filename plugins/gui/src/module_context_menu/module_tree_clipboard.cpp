@@ -31,6 +31,7 @@
 #include <QAbstractItemModel>
 #include <QApplication>
 #include <QClipboard>
+#include <QList>
 #include <QMenu>
 #include <QMimeData>
 #include <optional>
@@ -206,18 +207,19 @@ namespace hal
          * Builds the label of a grouping, e.g., `grouping inputs (id 1)`. Control characters in the name are replaced
          * by spaces so that the label stays on one line.
          *
-         * @param grouping - The grouping.
+         * @param id - The ID of the grouping.
+         * @param name - The name of the grouping.
          * @param escapeHtml - `true` to escape the characters in the name that have a meaning in HTML.
          * @returns the label.
          */
-        QString groupingLabel(const ModuleTreeClipboard::GroupingTree& grouping, bool escapeHtml)
+        QString groupingLabel(u32 id, const QString& name, bool escapeHtml)
         {
-            QString name = withoutControlCharacters(grouping.name);
+            QString cleanName = withoutControlCharacters(name);
             if (escapeHtml)
             {
-                name = name.toHtmlEscaped();
+                cleanName = cleanName.toHtmlEscaped();
             }
-            return "grouping " + name + " (id " + QString::number(grouping.id) + ")";
+            return "grouping " + cleanName + " (id " + QString::number(id) + ")";
         }
 
         /**
@@ -302,59 +304,44 @@ namespace hal
         return toText(model, index, scope);
     }
 
-    QString ModuleTreeClipboard::groupingsToText(const QList<GroupingTree>& groupings)
+    QString ModuleTreeClipboard::groupingToString(u32 id, const QString& name, const QAbstractItemModel* content, Format format)
     {
-        QString text;
-        for (const GroupingTree& grouping : groupings)
+        if (format == Format::Text)
         {
-            text += groupingLabel(grouping, false) + "\n";
-            if (grouping.content)
+            QString text = groupingLabel(id, name, false) + "\n";
+            if (content)
             {
-                appendTextChildren(grouping.content, QModelIndex(), QString(), text);
+                appendTextChildren(content, QModelIndex(), QString(), text);
             }
-        }
-        return text;
-    }
-
-    QString ModuleTreeClipboard::groupingsToHtml(const QList<GroupingTree>& groupings)
-    {
-        QString html;
-        if (groupings.isEmpty())
-        {
-            return html;
+            return text;
         }
 
-        // the groupings take the place of the top level rows, their content is nested like in toHtml()
+        // the grouping takes the place of a top level row, its content is nested like in toHtml()
         QString itemIndent = QString(2, ' ');
-        html += "<ul class=\"hal-module-tree\">\n";
-        for (const GroupingTree& grouping : groupings)
-        {
-            html += itemIndent + "<li class=\"grouping\">" + groupingLabel(grouping, true);
+        QString html       = itemIndent + "<li class=\"grouping\">" + groupingLabel(id, name, true);
 
-            QList<TreeRow> children;
-            if (grouping.content)
-            {
-                children = validChildren(grouping.content, QModelIndex());
-            }
-            if (!children.isEmpty())
-            {
-                html += "\n";
-                appendHtmlList(grouping.content, children, 2, "<ul>", html);
-                html += itemIndent;
-            }
-            html += "</li>\n";
+        QList<TreeRow> children;
+        if (content)
+        {
+            children = validChildren(content, QModelIndex());
         }
-        html += "</ul>\n";
+        if (!children.isEmpty())
+        {
+            html += "\n";
+            appendHtmlList(content, children, 2, "<ul>", html);
+            html += itemIndent;
+        }
+        html += "</li>\n";
         return html;
     }
 
-    QString ModuleTreeClipboard::groupingsToString(const QList<GroupingTree>& groupings, Format format)
+    QString ModuleTreeClipboard::wrapGroupings(const QString& groupings, Format format)
     {
-        if (format == Format::Html)
+        if (groupings.isEmpty() || format == Format::Text)
         {
-            return groupingsToHtml(groupings);
+            return groupings;
         }
-        return groupingsToText(groupings);
+        return "<ul class=\"hal-module-tree\">\n" + groupings + "</ul>\n";
     }
 
     void ModuleTreeClipboard::copyToClipboard(const QString& content, Format format)

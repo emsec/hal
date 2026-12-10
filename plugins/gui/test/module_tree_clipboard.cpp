@@ -687,26 +687,22 @@ namespace hal
      * Test several groupings as the Groupings toolbar copies them: every grouping is a top level row with its content
      * below it, an empty grouping is a row of its own, the name is treated like the name of a netlist element.
      *
-     * Functions: ModuleTreeClipboard::groupingsToText, ModuleTreeClipboard::groupingsToHtml,
-     *            ModuleTreeClipboard::groupingsToString
+     * Functions: ModuleTreeClipboard::groupingToString, ModuleTreeClipboard::wrapGroupings
      */
     TEST_F(ModuleTreeClipboardTest, check_groupings)
     {
         TEST_START
         {
-            EXPECT_EQ(ModuleTreeClipboard::groupingsToText({}).toStdString(), "");
-            EXPECT_EQ(ModuleTreeClipboard::groupingsToHtml({}).toStdString(), "");
+            using Format = ModuleTreeClipboard::Format;
+
+            EXPECT_EQ(ModuleTreeClipboard::wrapGroupings(QString(), Format::Text).toStdString(), "");
+            EXPECT_EQ(ModuleTreeClipboard::wrapGroupings(QString(), Format::Html).toStdString(), "");
 
             QStandardItemModel nestedContent;
             fillWithNestedTree(nestedContent);
             QStandardItemModel emptyContent;
             QStandardItemModel gateContent;
             appendRow(gateContent.invisibleRootItem(), Type::Gate, "in_0", 3, "BUF");
-
-            QList<ModuleTreeClipboard::GroupingTree> groupings;
-            groupings.append({7, QString::fromUtf8("alu <core>\n"), &nestedContent});
-            groupings.append({8, "empty", &emptyContent});
-            groupings.append({9, "inputs", &gateContent});
 
             std::string expectedText = "grouping alu <core>  (id 7)\n"
                                        "└── module top_module (id 1, type top)\n"
@@ -739,10 +735,20 @@ namespace hal
                                        "  </li>\n"
                                        "</ul>\n";
 
-            EXPECT_EQ(ModuleTreeClipboard::groupingsToText(groupings).toStdString(), expectedText);
-            EXPECT_EQ(ModuleTreeClipboard::groupingsToHtml(groupings).toStdString(), expectedHtml);
-            EXPECT_EQ(ModuleTreeClipboard::groupingsToString(groupings, ModuleTreeClipboard::Format::Text).toStdString(), expectedText);
-            EXPECT_EQ(ModuleTreeClipboard::groupingsToString(groupings, ModuleTreeClipboard::Format::Html).toStdString(), expectedHtml);
+            for (Format format : {Format::Text, Format::Html})
+            {
+                QString groupings;
+                groupings += ModuleTreeClipboard::groupingToString(7, QString::fromUtf8("alu <core>\n"), &nestedContent, format);
+                groupings += ModuleTreeClipboard::groupingToString(8, "empty", &emptyContent, format);
+                groupings += ModuleTreeClipboard::groupingToString(9, "inputs", &gateContent, format);
+
+                std::string expected = (format == Format::Text) ? expectedText : expectedHtml;
+                EXPECT_EQ(ModuleTreeClipboard::wrapGroupings(groupings, format).toStdString(), expected);
+            }
+
+            // a grouping without a content model is formatted like an empty one
+            EXPECT_EQ(ModuleTreeClipboard::groupingToString(8, "empty", nullptr, Format::Text).toStdString(), "grouping empty (id 8)\n");
+            EXPECT_EQ(ModuleTreeClipboard::groupingToString(8, "empty", nullptr, Format::Html).toStdString(), "  <li class=\"grouping\">grouping empty (id 8)</li>\n");
         }
         TEST_END
     }

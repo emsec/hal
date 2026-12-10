@@ -35,7 +35,6 @@
 #include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <memory>
 #include <unordered_set>
 #include <vector>
 
@@ -613,9 +612,9 @@ namespace hal
 
     void GroupingManagerWidget::visibleGroupingsToClipboard(ModuleTreeClipboard::Format format)
     {
-        // one content model per grouping, they have to live until all groupings are formatted
-        std::vector<std::unique_ptr<ModuleModel>> contentModels;
-        QList<ModuleTreeClipboard::GroupingTree> groupings;
+        // a single content model is filled with one grouping after the other, each one is formatted before the next
+        ModuleModel contentModel;
+        QString groupings;
 
         // the rows of the proxy model are the groupings the search filter lets through, in the order shown
         for (int proxyRow = 0; proxyRow < mProxyModel->rowCount(); proxyRow++)
@@ -624,13 +623,11 @@ namespace hal
             if (!sourceIndex.isValid()) continue;
             GroupingTableEntry entry = mGroupingTableModel->groupingAt(sourceIndex.row());
 
-            std::unique_ptr<ModuleModel> contentModel = std::make_unique<ModuleModel>();
-            contentModel->populateFromGrouping(entry.id());
-            groupings.append({entry.id(), entry.name(), contentModel.get()});
-            contentModels.push_back(std::move(contentModel));
+            contentModel.populateFromGrouping(entry.id());
+            groupings += ModuleTreeClipboard::groupingToString(entry.id(), entry.name(), &contentModel, format);
         }
 
-        QString content = ModuleTreeClipboard::groupingsToString(groupings, format);
+        QString content = ModuleTreeClipboard::wrapGroupings(groupings, format);
         ModuleTreeClipboard::copyToClipboard(content, format);
     }
 
