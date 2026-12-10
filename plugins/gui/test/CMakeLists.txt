@@ -1,7 +1,7 @@
 if(BUILD_TESTS)
     include_directories(${gtest_SOURCE_DIR}/include ${gtest_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/tests)
 
-    add_executable(runTest-gui graph_context.cpp)
+    add_executable(runTest-gui graph_context.cpp module_tree_clipboard.cpp)
 
     target_link_libraries(runTest-gui gui Qt6::Widgets pthread gtest hal::core hal::netlist test_utils)
 

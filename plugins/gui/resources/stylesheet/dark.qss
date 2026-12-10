@@ -124,6 +124,11 @@ QToolBar QToolButton:checked
     background-color : rgba(128, 128, 128, 0.2);
 }
 
+QToolBar QToolButton::menu-indicator
+{
+    image : none;
+}
+
 QToolBar::separator
 {
     background-color : rgba(102, 103, 105, 1);
@@ -1196,6 +1201,9 @@ hal--GroupingManagerWidget
 
     qproperty-tableIconStyle: "all->#e8e8e8";
     qproperty-tableIconPath: ":/icons/list";
+
+    qproperty-toClipboardIconStyle: "all->#e8e8e8";
+    qproperty-toClipboardIconPath: ":/icons/clipboard";
 }
 
 hal--ContextManagerWidget
@@ -1233,6 +1241,8 @@ hal--SelectionDetailsWidget
     qproperty-toGroupingIconPath: ":/icons/to_grouping";
     qproperty-toModuleIconStyle: "all->#e8e8e8";
     qproperty-toModuleIconPath: ":/icons/to_module";
+    qproperty-toClipboardIconStyle: "all->#e8e8e8";
+    qproperty-toClipboardIconPath: ":/icons/clipboard";
 }
 
 hal--LoggerWidget
@@ -1290,6 +1300,7 @@ hal--ModuleWidget {
     qproperty-deleteIconPath: ":/icons/trashcan";
     qproperty-expandedIconPath: ":/icons/tree-expanded";
     qproperty-collapsedIconPath: ":/icons/tree-collapsed";
+    qproperty-toClipboardIconPath: ":/icons/clipboard";
 }
 
 hal--MainWindow

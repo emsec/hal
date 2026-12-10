@@ -9,6 +9,7 @@
 #include "gui/gui_utils/graphics.h"
 #include "gui/hal_qt_compat/hal_qt_compat.h"
 #include "gui/input_dialog/input_dialog.h"
+#include "gui/module_model/module_model.h"
 #include "gui/searchbar/searchbar.h"
 #include "gui/toolbar/toolbar.h"
 #include "gui/user_action/action_add_items_to_object.h"
@@ -34,12 +35,13 @@
 #include <QStringList>
 #include <QVBoxLayout>
 #include <unordered_set>
+#include <vector>
 
 namespace hal
 {
     GroupingManagerWidget::GroupingManagerWidget(QWidget* parent)
-        : ContentWidget("Groupings", parent), mProxyModel(new GroupingProxyModel(this)), mSearchbar(new Searchbar(this)), mNewGroupingAction(new QAction(this)),
-          mRenameAction(new QAction(this)), mColorSelectAction(new QAction(this)), mDeleteAction(new QAction(this)), mToSelectionAction(new QAction(this)), mTableAction(new QAction(this))
+        : ContentWidget("Groupings", parent), mProxyModel(new GroupingProxyModel(this)), mSearchbar(new Searchbar(this)), mNewGroupingAction(new QAction(this)), mRenameAction(new QAction(this)),
+          mColorSelectAction(new QAction(this)), mDeleteAction(new QAction(this)), mToSelectionAction(new QAction(this)), mTableAction(new QAction(this)), mToClipboardAction(new QAction(this))
     {
         //needed to load the properties
         ensurePolished();
@@ -51,6 +53,7 @@ namespace hal
         mToSelectionAction->setIcon(gui_utility::getStyledSvgIcon(mToSelectionIconStyle, mToSelectionIconPath));
         mSearchAction->setIcon(gui_utility::getStyledSvgIcon(mSearchIconStyle, mSearchIconPath));
         mTableAction->setIcon(gui_utility::getStyledSvgIcon(mTableIconStyle, mTableIconPath));
+        mToClipboardAction->setIcon(gui_utility::getStyledSvgIcon(mToClipboardIconStyle, mToClipboardIconPath));
 
         mNewGroupingAction->setToolTip("New");
         mRenameAction->setToolTip("Rename");
@@ -59,6 +62,7 @@ namespace hal
         mToSelectionAction->setToolTip("To selection");
         mSearchAction->setToolTip("Search");
         mTableAction->setToolTip("Show content");
+        mToClipboardAction->setToolTip("Copy visible groupings to clipboard");
 
         mNewGroupingAction->setText("Create new grouping");
         mRenameAction->setText("Rename grouping");
@@ -67,6 +71,11 @@ namespace hal
         mToSelectionAction->setText("Add grouping to selection");
         mSearchAction->setText("Search");
         mTableAction->setText("Show content");
+        mToClipboardAction->setText("Copy visible groupings to clipboard");
+
+        QMenu* toClipboardMenu = new QMenu(this);
+        ModuleTreeClipboard::addFormatActions(toClipboardMenu, "Visible groupings", [this](ModuleTreeClipboard::Format format) { visibleGroupingsToClipboard(format); });
+        mToClipboardAction->setMenu(toClipboardMenu);
 
         //mOpenAction->setEnabled(false);
         //mRenameAction->setEnabled(false);
@@ -591,6 +600,36 @@ namespace hal
         dialog.exec();
     }
 
+    void GroupingManagerWidget::contentToClipboard(u32 groupingId, ModuleTreeClipboard::Format format)
+    {
+        // the same tree the 'Show content' dialog displays
+        ModuleModel moduleModel;
+        moduleModel.populateFromGrouping(groupingId);
+        QString content = ModuleTreeClipboard::toString(&moduleModel, QModelIndex(), ModuleTreeClipboard::Scope::Children, format);
+        ModuleTreeClipboard::copyToClipboard(content, format);
+    }
+
+    void GroupingManagerWidget::visibleGroupingsToClipboard(ModuleTreeClipboard::Format format)
+    {
+        // a single content model is filled with one grouping after the other, each one is formatted before the next
+        ModuleModel contentModel;
+        QString groupings;
+
+        // the rows of the proxy model are the groupings the search filter lets through, in the order shown
+        for (int proxyRow = 0; proxyRow < mProxyModel->rowCount(); proxyRow++)
+        {
+            QModelIndex sourceIndex = mProxyModel->mapToSource(mProxyModel->index(proxyRow, 0));
+            if (!sourceIndex.isValid()) continue;
+            GroupingTableEntry entry = mGroupingTableModel->groupingAt(sourceIndex.row());
+
+            contentModel.populateFromGrouping(entry.id());
+            groupings += ModuleTreeClipboard::groupingToString(entry.id(), entry.name(), &contentModel, format);
+        }
+
+        QString content = ModuleTreeClipboard::wrapGroupings(groupings, format);
+        ModuleTreeClipboard::copyToClipboard(content, format);
+    }
+
     void GroupingManagerWidget::handleDeleteGroupingClicked()
     {
         if (sender() != mDeleteAction &&
@@ -620,6 +659,11 @@ namespace hal
             context_menu.addAction(mToSelectionAction);
             context_menu.addAction(mDeleteAction);
             context_menu.addAction(mTableAction);
+
+            u32 clickedGroupingId  = mGroupingTableModel->groupingAt(mProxyModel->mapToSource(clicked_index).row()).id();
+            QMenu* toClipboardMenu = context_menu.addMenu("To clipboard …");
+            ModuleTreeClipboard::addFormatActions(
+                toClipboardMenu, "Grouping content", [this, clickedGroupingId](ModuleTreeClipboard::Format format) { contentToClipboard(clickedGroupingId, format); });
         }
 
         context_menu.exec(mGroupingTableView->viewport()->mapToGlobal(point));
@@ -641,6 +685,8 @@ namespace hal
         toolbar->addAction(mDeleteAction);
         toolbar->addAction(mSearchAction);
         toolbar->addAction(mTableAction);
+        toolbar->addMenuAction(mToClipboardAction);
+
         mSearchAction->setEnabled(mGroupingTableModel->rowCount() > 0);
     }
 
@@ -692,6 +738,11 @@ namespace hal
             entryBasedAction[iacc]->setEnabled(enable);
             entryBasedAction[iacc]->setIcon(gui_utility::getStyledSvgIcon(enable ? iconStyle.at(iacc) : disabledIconStyle(), iconPath.at(iacc)));
         }
+
+        // copying the visible groupings needs no current grouping, only any grouping at all
+        bool anyGrouping = mGroupingTableModel->rowCount() > 0;
+        mToClipboardAction->setEnabled(anyGrouping);
+        mToClipboardAction->setIcon(gui_utility::getStyledSvgIcon(anyGrouping ? mToClipboardIconStyle : disabledIconStyle(), mToClipboardIconPath));
         enableSearchbar(mGroupingTableModel->rowCount() > 0);
     }
 
@@ -921,6 +972,26 @@ namespace hal
     void GroupingManagerWidget::setTableIconStyle(const QString& style)
     {
         mTableIconStyle = style;
+    }
+
+    QString GroupingManagerWidget::toClipboardIconPath() const
+    {
+        return mToClipboardIconPath;
+    }
+
+    QString GroupingManagerWidget::toClipboardIconStyle() const
+    {
+        return mToClipboardIconStyle;
+    }
+
+    void GroupingManagerWidget::setToClipboardIconPath(const QString& path)
+    {
+        mToClipboardIconPath = path;
+    }
+
+    void GroupingManagerWidget::setToClipboardIconStyle(const QString& style)
+    {
+        mToClipboardIconStyle = style;
     }
 
     void GroupingManagerWidget::handleDeleteShortcutOnFocusChanged(QWidget* oldWidget, QWidget* newWidget)

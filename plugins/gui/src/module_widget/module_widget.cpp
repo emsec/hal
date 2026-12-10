@@ -35,6 +35,7 @@ namespace hal
           mRenameAction(new QAction(this)),
           mDeleteAction(new QAction(this)),
           mToggleExpandTreeAction(new QAction(this)),
+          mTreeToClipboardAction(new QAction(this)),
           mModuleProxyModel(new ModuleProxyModel(this))
 
     {
@@ -48,6 +49,7 @@ namespace hal
         mRenameAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mRenameIconPath, mDisabledIconStyle));
         mDeleteAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mDeleteIconPath, mDisabledIconStyle));
         mToggleExpandTreeAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mExpandedIconPath));
+        mTreeToClipboardAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mToClipboardIconPath));
 
         mToggleNetsAction->setToolTip("Toggle net visibility");
         mToggleGatesAction->setToolTip("Toggle gate visibility");
@@ -55,6 +57,11 @@ namespace hal
         mSearchAction->setToolTip("Search");
         mRenameAction->setToolTip("Rename");
         mToggleExpandTreeAction->setToolTip("Toggle expand all / collapse all");
+        mTreeToClipboardAction->setToolTip("Copy visible module tree to clipboard");
+
+        QMenu* treeToClipboardMenu = new QMenu(this);
+        ModuleTreeClipboard::addFormatActions(treeToClipboardMenu, "Visible module tree", [this](ModuleTreeClipboard::Format format) { treeToClipboard(format); });
+        mTreeToClipboardAction->setMenu(treeToClipboardMenu);
 
         mModuleModel = new ModuleModel(this);
         mModuleProxyModel->setSourceModel(mModuleModel);
@@ -178,6 +185,13 @@ namespace hal
         toolbar->addAction(mDeleteAction);
         toolbar->addAction(mSearchAction);
         toolbar->addAction(mToggleExpandTreeAction);
+        toolbar->addMenuAction(mTreeToClipboardAction);
+    }
+
+    void ModuleWidget::treeToClipboard(ModuleTreeClipboard::Format format)
+    {
+        QString content = ModuleTreeClipboard::toString(mModuleProxyModel, mTreeView->rootIndex(), ModuleTreeClipboard::Scope::Children, format);
+        ModuleTreeClipboard::copyToClipboard(content, format);
     }
 
     QList<QShortcut*> ModuleWidget::createShortcuts()
@@ -233,7 +247,10 @@ namespace hal
         QMenu context_menu;
 
         if(type == ModuleItem::TreeItemType::Module)
-            ModuleContextMenu::addModuleSubmenu(&context_menu, id);
+        {
+            QPersistentModelIndex clickedRow(index);
+            ModuleContextMenu::addModuleSubmenu(&context_menu, id, [clickedRow](ModuleTreeClipboard::Format format) { ModuleTreeClipboard::copySubtree(clickedRow, format); });
+        }
         else if(type == ModuleItem::TreeItemType::Gate)
             ModuleContextMenu::addGateSubmenu(&context_menu, id);
         else if(type == ModuleItem::TreeItemType::Net)
@@ -434,6 +451,11 @@ namespace hal
         return mCollapsedIconPath;
     }
 
+    QString ModuleWidget::toClipboardIconPath() const
+    {
+        return mToClipboardIconPath;
+    }
+
     void ModuleWidget::setDisabledIconStyle(const QString& style)
     {
         mDisabledIconStyle = style;
@@ -497,6 +519,11 @@ namespace hal
     void ModuleWidget::setCollapsedIconPath(const QString& path)
     {
         mCollapsedIconPath = path;
+    }
+
+    void ModuleWidget::setToClipboardIconPath(const QString& path)
+    {
+        mToClipboardIconPath = path;
     }
 
     void ModuleWidget::deleteSelectedItem()
