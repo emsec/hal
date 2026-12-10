@@ -33,16 +33,251 @@
 #include <QClipboard>
 #include <QMenu>
 #include <QMimeData>
+#include <optional>
 
 namespace hal
 {
+    namespace
+    {
+        /**
+         * A row of the model that is part of the formatted tree.
+         */
+        struct TreeRow
+        {
+            QModelIndex index;                ///< the index of the row in column 0
+            ModuleItem::TreeItemType kind;    ///< the kind of the element in the row
+        };
+
+        /**
+         * Reads the kind of the element in a row.
+         *
+         * @param index - The index of the row in column 0.
+         * @returns the kind, nothing if the row has no valid kind.
+         */
+        std::optional<ModuleItem::TreeItemType> kindOfRow(const QModelIndex& index)
+        {
+            QVariant itemType = index.data(ModuleModel::sTreeItemTypeRole);
+            bool isNumber     = false;
+            int typeValue     = itemType.toInt(&isNumber);
+            if (!itemType.isValid() || !isNumber)
+            {
+                return std::nullopt;
+            }
+
+            switch (typeValue)
+            {
+                case static_cast<int>(ModuleItem::TreeItemType::Module):
+                case static_cast<int>(ModuleItem::TreeItemType::Gate):
+                case static_cast<int>(ModuleItem::TreeItemType::Net):
+                    return static_cast<ModuleItem::TreeItemType>(typeValue);
+                default:
+                    return std::nullopt;
+            }
+        }
+
+        /**
+         * Returns the word for a kind of element, used in the label of a row and as class of its HTML list item.
+         *
+         * @param kind - The kind of the element.
+         * @returns the word.
+         */
+        QString kindName(ModuleItem::TreeItemType kind)
+        {
+            switch (kind)
+            {
+                case ModuleItem::TreeItemType::Module:
+                    return "module";
+                case ModuleItem::TreeItemType::Gate:
+                    return "gate";
+                case ModuleItem::TreeItemType::Net:
+                    return "net";
+            }
+            return QString();
+        }
+
+        /**
+         * Collects the rows below a parent that have a valid kind, in the order of the model.
+         *
+         * @param model - The model to read from.
+         * @param parent - The parent of the rows, an invalid index for the top level of the model.
+         * @returns the rows.
+         */
+        QList<TreeRow> validChildren(const QAbstractItemModel* model, const QModelIndex& parent)
+        {
+            QList<TreeRow> children;
+            int rows = model->rowCount(parent);
+            for (int row = 0; row < rows; row++)
+            {
+                QModelIndex child                            = model->index(row, 0, parent);
+                std::optional<ModuleItem::TreeItemType> kind = kindOfRow(child);
+                if (child.isValid() && kind.has_value())
+                {
+                    children.append({child, kind.value()});
+                }
+            }
+            return children;
+        }
+
+        /**
+         * Determines the rows that are at the top level of the formatted tree.
+         *
+         * @param model - The model to read from.
+         * @param index - The index the scope refers to.
+         * @param scope - The part of the model to format.
+         * @returns the rows.
+         */
+        QList<TreeRow> topLevelRows(const QAbstractItemModel* model, const QModelIndex& index, ModuleTreeClipboard::Scope scope)
+        {
+            if (!model || (index.isValid() && index.model() != model))
+            {
+                return QList<TreeRow>();
+            }
+
+            // rows hang below the index of their parent in column 0
+            QModelIndex firstColumn = index.siblingAtColumn(0);
+            if (scope == ModuleTreeClipboard::Scope::Children)
+            {
+                return validChildren(model, firstColumn);
+            }
+
+            QList<TreeRow> rows;
+            std::optional<ModuleItem::TreeItemType> kind = kindOfRow(firstColumn);
+            if (firstColumn.isValid() && kind.has_value())
+            {
+                rows.append({firstColumn, kind.value()});
+            }
+            return rows;
+        }
+
+        /**
+         * Replaces every control character by a space.
+         *
+         * @param text - The text as found in the netlist.
+         * @returns the text without control characters.
+         */
+        QString withoutControlCharacters(const QString& text)
+        {
+            QString cleaned = text;
+            for (QChar& character : cleaned)
+            {
+                if (character.unicode() < 0x20 || character.unicode() == 0x7F)
+                {
+                    character = QChar(' ');
+                }
+            }
+            return cleaned;
+        }
+
+        /**
+         * Builds the label of a row, e.g., `gate and_0 (id 5, type AND2)`. Control characters in name and type are
+         * replaced by spaces so that the label stays on one line.
+         *
+         * @param row - The row.
+         * @param escapeHtml - `true` to escape the characters in name and type that have a meaning in HTML.
+         * @returns the label.
+         */
+        QString rowLabel(const TreeRow& row, bool escapeHtml)
+        {
+            QString name = withoutControlCharacters(row.index.data(Qt::DisplayRole).toString());
+            QString id   = row.index.siblingAtColumn(1).data(Qt::DisplayRole).toString();
+            QString type;
+            if (row.kind != ModuleItem::TreeItemType::Net)
+            {
+                type = withoutControlCharacters(row.index.siblingAtColumn(2).data(Qt::DisplayRole).toString());
+            }
+
+            if (escapeHtml)
+            {
+                name = name.toHtmlEscaped();
+                id   = id.toHtmlEscaped();
+                type = type.toHtmlEscaped();
+            }
+
+            QString label = kindName(row.kind) + " " + name + " (id " + id;
+            if (!type.isEmpty())
+            {
+                label += ", type " + type;
+            }
+            label += ")";
+            return label;
+        }
+
+        /**
+         * Builds the label of a grouping, e.g., `grouping inputs (id 1)`. Control characters in the name are replaced
+         * by spaces so that the label stays on one line.
+         *
+         * @param grouping - The grouping.
+         * @param escapeHtml - `true` to escape the characters in the name that have a meaning in HTML.
+         * @returns the label.
+         */
+        QString groupingLabel(const ModuleTreeClipboard::GroupingTree& grouping, bool escapeHtml)
+        {
+            QString name = withoutControlCharacters(grouping.name);
+            if (escapeHtml)
+            {
+                name = name.toHtmlEscaped();
+            }
+            return "grouping " + name + " (id " + QString::number(grouping.id) + ")";
+        }
+
+        /**
+         * Appends the lines for all rows below a parent to a text.
+         *
+         * @param model - The model to read from.
+         * @param parent - The parent of the rows.
+         * @param prefix - The indentation of the rows, made up of the branch lines of their ancestors.
+         * @param text - The text to append to.
+         */
+        void appendTextChildren(const QAbstractItemModel* model, const QModelIndex& parent, const QString& prefix, QString& text)
+        {
+            QList<TreeRow> children = validChildren(model, parent);
+            for (int i = 0; i < children.size(); i++)
+            {
+                bool isLast = (i == children.size() - 1);
+                text += prefix + (isLast ? "└── " : "├── ") + rowLabel(children.at(i), false) + "\n";
+                appendTextChildren(model, children.at(i).index, prefix + (isLast ? "    " : "│   "), text);
+            }
+        }
+
+        /**
+         * Appends a list of rows, each with the lists of the rows below it nested into its item, to a HTML fragment.
+         *
+         * @param model - The model to read from.
+         * @param rows - The rows of the list, must not be empty.
+         * @param depth - The number of indentation steps of the list.
+         * @param listTag - The opening tag of the list.
+         * @param html - The fragment to append to.
+         */
+        void appendHtmlList(const QAbstractItemModel* model, const QList<TreeRow>& rows, int depth, const QString& listTag, QString& html)
+        {
+            QString listIndent = QString(2 * depth, ' ');
+            QString itemIndent = QString(2 * (depth + 1), ' ');
+
+            html += listIndent + listTag + "\n";
+            for (const TreeRow& row : rows)
+            {
+                html += itemIndent + "<li class=\"" + kindName(row.kind) + "\">" + rowLabel(row, true);
+
+                QList<TreeRow> children = validChildren(model, row.index);
+                if (!children.isEmpty())
+                {
+                    html += "\n";
+                    appendHtmlList(model, children, depth + 2, "<ul>", html);
+                    html += itemIndent;
+                }
+                html += "</li>\n";
+            }
+            html += listIndent + "</ul>\n";
+        }
+    }    // namespace
+
     QString ModuleTreeClipboard::toText(const QAbstractItemModel* model, const QModelIndex& index, Scope scope)
     {
         QString text;
-        for (const QModelIndex& row : topLevelRows(model, index, scope))
+        for (const TreeRow& row : topLevelRows(model, index, scope))
         {
             text += rowLabel(row, false) + "\n";
-            appendTextChildren(model, row, QString(), text);
+            appendTextChildren(model, row.index, QString(), text);
         }
         return text;
     }
@@ -50,7 +285,7 @@ namespace hal
     QString ModuleTreeClipboard::toHtml(const QAbstractItemModel* model, const QModelIndex& index, Scope scope)
     {
         QString html;
-        QList<QModelIndex> rows = topLevelRows(model, index, scope);
+        QList<TreeRow> rows = topLevelRows(model, index, scope);
         if (!rows.isEmpty())
         {
             appendHtmlList(model, rows, 0, "<ul class=\"hal-module-tree\">", html);
@@ -96,7 +331,7 @@ namespace hal
         {
             html += itemIndent + "<li class=\"grouping\">" + groupingLabel(grouping, true);
 
-            QList<QModelIndex> children;
+            QList<TreeRow> children;
             if (grouping.content)
             {
                 children = validChildren(grouping.content, QModelIndex());
@@ -158,157 +393,5 @@ namespace hal
     {
         menu->addAction(subject + " as text", [callback]() { callback(Format::Text); });
         menu->addAction(subject + " as HTML", [callback]() { callback(Format::Html); });
-    }
-
-    bool ModuleTreeClipboard::kindOfRow(const QModelIndex& index, QString& kind)
-    {
-        QVariant itemType = index.data(ModuleModel::sTreeItemTypeRole);
-        bool isNumber     = false;
-        int typeValue     = itemType.toInt(&isNumber);
-        if (!itemType.isValid() || !isNumber)
-        {
-            return false;
-        }
-
-        switch (typeValue)
-        {
-            case static_cast<int>(ModuleItem::TreeItemType::Module):
-                kind = "module";
-                return true;
-            case static_cast<int>(ModuleItem::TreeItemType::Gate):
-                kind = "gate";
-                return true;
-            case static_cast<int>(ModuleItem::TreeItemType::Net):
-                kind = "net";
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    QList<QModelIndex> ModuleTreeClipboard::validChildren(const QAbstractItemModel* model, const QModelIndex& parent)
-    {
-        QList<QModelIndex> children;
-        QString kind;
-        int rows = model->rowCount(parent);
-        for (int row = 0; row < rows; row++)
-        {
-            QModelIndex child = model->index(row, 0, parent);
-            if (child.isValid() && kindOfRow(child, kind))
-            {
-                children.append(child);
-            }
-        }
-        return children;
-    }
-
-    QList<QModelIndex> ModuleTreeClipboard::topLevelRows(const QAbstractItemModel* model, const QModelIndex& index, Scope scope)
-    {
-        if (!model || (index.isValid() && index.model() != model))
-        {
-            return QList<QModelIndex>();
-        }
-
-        // rows hang below the index of their parent in column 0
-        QModelIndex firstColumn = index.siblingAtColumn(0);
-        if (scope == Scope::Children)
-        {
-            return validChildren(model, firstColumn);
-        }
-
-        QList<QModelIndex> rows;
-        QString kind;
-        if (firstColumn.isValid() && kindOfRow(firstColumn, kind))
-        {
-            rows.append(firstColumn);
-        }
-        return rows;
-    }
-
-    QString ModuleTreeClipboard::rowLabel(const QModelIndex& index, bool escapeHtml)
-    {
-        QString kind;
-        kindOfRow(index, kind);
-
-        QString name = withoutControlCharacters(index.data(Qt::DisplayRole).toString());
-        QString id   = index.siblingAtColumn(1).data(Qt::DisplayRole).toString();
-        QString type;
-        if (kind != "net")
-        {
-            type = withoutControlCharacters(index.siblingAtColumn(2).data(Qt::DisplayRole).toString());
-        }
-
-        if (escapeHtml)
-        {
-            name = name.toHtmlEscaped();
-            id   = id.toHtmlEscaped();
-            type = type.toHtmlEscaped();
-        }
-
-        QString label = kind + " " + name + " (id " + id;
-        if (!type.isEmpty())
-        {
-            label += ", type " + type;
-        }
-        label += ")";
-        return label;
-    }
-
-    QString ModuleTreeClipboard::groupingLabel(const GroupingTree& grouping, bool escapeHtml)
-    {
-        QString name = withoutControlCharacters(grouping.name);
-        if (escapeHtml)
-        {
-            name = name.toHtmlEscaped();
-        }
-        return "grouping " + name + " (id " + QString::number(grouping.id) + ")";
-    }
-
-    QString ModuleTreeClipboard::withoutControlCharacters(const QString& text)
-    {
-        QString cleaned = text;
-        for (QChar& character : cleaned)
-        {
-            if (character.unicode() < 0x20 || character.unicode() == 0x7F)
-            {
-                character = QChar(' ');
-            }
-        }
-        return cleaned;
-    }
-
-    void ModuleTreeClipboard::appendTextChildren(const QAbstractItemModel* model, const QModelIndex& parent, const QString& prefix, QString& text)
-    {
-        QList<QModelIndex> children = validChildren(model, parent);
-        for (int i = 0; i < children.size(); i++)
-        {
-            bool isLast = (i == children.size() - 1);
-            text += prefix + (isLast ? "└── " : "├── ") + rowLabel(children.at(i), false) + "\n";
-            appendTextChildren(model, children.at(i), prefix + (isLast ? "    " : "│   "), text);
-        }
-    }
-
-    void ModuleTreeClipboard::appendHtmlList(const QAbstractItemModel* model, const QList<QModelIndex>& rows, int depth, const QString& listTag, QString& html)
-    {
-        QString listIndent = QString(2 * depth, ' ');
-        QString itemIndent = QString(2 * (depth + 1), ' ');
-        QString kind;
-
-        html += listIndent + listTag + "\n";
-        for (const QModelIndex& row : rows)
-        {
-            kindOfRow(row, kind);
-            html += itemIndent + "<li class=\"" + kind + "\">" + rowLabel(row, true);
-
-            QList<QModelIndex> children = validChildren(model, row);
-            if (!children.isEmpty())
-            {
-                html += "\n";
-                appendHtmlList(model, children, depth + 2, "<ul>", html);
-                html += itemIndent;
-            }
-            html += "</li>\n";
-        }
-        html += listIndent + "</ul>\n";
     }
 }    // namespace hal
