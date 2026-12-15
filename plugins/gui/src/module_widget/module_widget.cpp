@@ -1,12 +1,10 @@
 #include "gui/module_widget/module_widget.h"
 
 #include "gui/graph_widget/contexts/graph_context.h"
-#include "gui/context_manager_widget/context_manager_widget.h"
 #include "gui/gui_globals.h"
 #include "gui/gui_utils/graphics.h"
 #include "gui/toolbar/toolbar.h"
 #include "gui/module_model/module_proxy_model.h"
-#include "gui/user_action/action_rename_object.h"
 #include "hal_core/netlist/gate.h"
 #include "hal_core/netlist/module.h"
 #include "hal_core/netlist/net.h"
@@ -47,7 +45,8 @@ namespace hal
         mToggleNetsAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mHideNetsIconPath));
         mToggleGatesAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mHideGatesIconPath));
         mSearchAction->setIcon(gui_utility::getStyledSvgIcon(mSearchIconStyle, mSearchIconPath));
-        mRenameAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mRenameIconPath));
+        mRenameAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mRenameIconPath, mDisabledIconStyle));
+        mDeleteAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mDeleteIconPath, mDisabledIconStyle));
         mToggleExpandTreeAction->setIcon(gui_utility::getStyledSvgIcon(mActiveIconStyle, mExpandedIconPath));
 
         mToggleNetsAction->setToolTip("Toggle net visibility");
@@ -80,6 +79,7 @@ namespace hal
         mSearchbar->hide();
 
         enableDeleteAction(false); // enable upon selected module
+        enableRenameAction(false); // enable upon any selction
         mIgnoreSelectionChange = false;
 
         gSelectionRelay->registerSender(this, name());
@@ -89,7 +89,6 @@ namespace hal
         connect(mTreeView->selectionModel(), &QItemSelectionModel::currentChanged, this, &ModuleWidget::handleCurrentChanged);
         connect(mTreeView, &ModuleTreeView::doubleClicked, this, &ModuleWidget::handleItemDoubleClicked);
         connect(gSelectionRelay, &SelectionRelay::selectionChanged, this, &ModuleWidget::handleSelectionChanged, Qt::QueuedConnection);
-        connect(gNetlistRelay, &NetlistRelay::moduleSubmoduleRemoved, this, &ModuleWidget::handleModuleRemoved);
 
         connect(mSearchAction, &QAction::triggered, this, &ModuleWidget::toggleSearchbar);
 
@@ -119,7 +118,11 @@ namespace hal
     void ModuleWidget::enableDeleteAction(bool enable)
     {
         mDeleteAction->setEnabled(enable);
-        mDeleteAction->setIcon(gui_utility::getStyledSvgIcon(enable?mActiveIconStyle:mDisabledIconStyle, mDeleteIconPath));
+    }
+
+    void ModuleWidget::enableRenameAction(bool enable)
+    {
+        mRenameAction->setEnabled(enable);
     }
 
     void ModuleWidget::handleToggleNetsClicked()
@@ -163,6 +166,7 @@ namespace hal
     void ModuleWidget::handleRenameClicked()
     {
         ModuleItem* item = getModuleItemFromIndex(mTreeView->currentIndex());
+        if (!item) return;
         gNetlistRelay->changeElementNameDialog(item->getType(), item->id());
     }
 
@@ -243,20 +247,10 @@ namespace hal
         context_menu.exec(mTreeView->viewport()->mapToGlobal(point));
     }
 
-    void ModuleWidget::handleModuleRemoved(Module* module, u32 module_id)
-    {
-        UNUSED(module);
-        UNUSED(module_id);
-
-        //prevents the execution of "handleTreeSelectionChanged"
-        //when a module is (re)moved the corresponding item in the tree is deleted and deselected, thus also triggering "handleTreeSelectionChanged"
-        //this call due to the selection model signals is unwanted behavior because "handleTreeSelectionChanged" is ment to only react to an "real" action performed by the user on the tree itself
-        mIgnoreSelectionChange = true;
-    }
-
     void ModuleWidget::handleCurrentChanged(const QModelIndex& current, const QModelIndex& previous)
     {
         Q_UNUSED(previous);
+        enableRenameAction(current.isValid());
         ModuleItem* mi = getModuleItemFromIndex(current);
         if (!mi)
             enableDeleteAction(false);
@@ -269,12 +263,14 @@ namespace hal
         Q_UNUSED(selected)
         Q_UNUSED(deselected)
 
+        // the model is modifying while it removes or moves the items of (re)moved modules, which deselects them
         if (mIgnoreSelectionChange || mModuleModel->isModifying())
             return;
 
         gSelectionRelay->clear();
 
         QModelIndexList current_selection = mTreeView->selectionModel()->selectedIndexes();
+        enableRenameAction(!current_selection.isEmpty() || !mTreeView->currentIndex().isValid());
 
         QSet<int> selectedMods;
         QSet<int> selectedGats;
