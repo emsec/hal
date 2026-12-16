@@ -55,6 +55,16 @@ namespace hal
 
                 gate->delete_data(data_category, data_identifier.first);
                 gate->delete_data(data_category, data_identifier.second);
+                // a netlist loaded from an older .hal holds the location as gate parameters
+                // (X_COORDINATE, Y_COORDINATE), which the writer would pass on as instance
+                // parameters no cell model declares
+                for (const auto& identifier : {data_identifier.first, data_identifier.second})
+                {
+                    if (!identifier.empty() && gate->has_parameter(identifier))
+                    {
+                        gate->delete_parameter(identifier);
+                    }
+                }
 
                 // TODO: remove this from netlist
                 gate->delete_data("generic", "READ_MODE");
