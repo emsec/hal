@@ -877,7 +877,7 @@ namespace hal
                         if (matches)
                         {
                             const std::string dim_key = std::to_string(dim);
-                            if (!g->set_data(CATEGORY, dim_key, "boolean", "true"))
+                            if (!g->set_data(m_category, dim_key, "boolean", "true"))
                             {
                                 return ERR("failed to annotate gate '" + g->get_name() + "' (ID " + std::to_string(g->get_id()) + ") for dimension " + dim_key);
                             }
@@ -910,9 +910,9 @@ namespace hal
                 for (u32 dim = 0; dim < n_dims; ++dim)
                 {
                     const std::string dim_key = std::to_string(dim);
-                    if (g->has_data(CATEGORY, dim_key))
+                    if (g->has_data(m_category, dim_key))
                     {
-                        const auto [type, value] = g->get_data(CATEGORY, dim_key);
+                        const auto [type, value] = g->get_data(m_category, dim_key);
                         if (value == "true")
                         {
                             v[dim]    = 1;
