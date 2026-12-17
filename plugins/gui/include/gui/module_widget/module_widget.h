@@ -27,6 +27,7 @@
 
 #include "hal_core/defines.h"
 #include "gui/content_widget/content_widget.h"
+#include "gui/module_context_menu/module_tree_clipboard.h"
 #include "gui/module_model/module_item.h"
 #include "gui/searchbar/searchbar.h"
 #include "gui/selection_relay/selection_relay.h"
@@ -71,6 +72,7 @@ namespace hal
         Q_PROPERTY(QString deleteIconPath READ deleteIconPath WRITE setDeleteIconPath)
         Q_PROPERTY(QString expandedIconPath READ expandedIconPath WRITE setExpandedIconPath)
         Q_PROPERTY(QString collapsedIconPath READ collapsedIconPath WRITE setCollapsedIconPath)
+        Q_PROPERTY(QString toClipboardIconPath READ toClipboardIconPath WRITE setToClipboardIconPath)
 
     public:
         /**
@@ -124,6 +126,7 @@ namespace hal
         QString renameIconPath() const;
         QString expandedIconPath() const;
         QString collapsedIconPath() const;
+        QString toClipboardIconPath() const;
 
         ///@}
 
@@ -143,6 +146,7 @@ namespace hal
         void setRenameIconPath(const QString& path);
         void setExpandedIconPath(const QString& path);
         void setCollapsedIconPath(const QString& path);
+        void setToClipboardIconPath(const QString& path);
         ///@}
 
     public Q_SLOTS:
@@ -236,6 +240,7 @@ namespace hal
         QAction* mRenameAction;
         QAction* mDeleteAction;
         QAction* mToggleExpandTreeAction;
+        QAction* mTreeToClipboardAction;
 
         QString mDisabledIconStyle;
         QString mActiveIconStyle;
@@ -252,6 +257,7 @@ namespace hal
         QString mRenameIconPath;
         QString mExpandedIconPath;
         QString mCollapsedIconPath;
+        QString mToClipboardIconPath;
 
         QAction* mFilterAction;
 
@@ -264,6 +270,14 @@ namespace hal
 
         void enableDeleteAction(bool enable);
         void enableRenameAction(bool enable);
+
+        /**
+         * Copies all rows the tree view shows to the clipboard, independent of the selected row. The gate and net
+         * toggles, the search filter and the sort order apply, collapsed branches are included.
+         *
+         * @param format - The format to copy the tree in.
+         */
+        void treeToClipboard(ModuleTreeClipboard::Format format);
 
         ModuleItem* getModuleItemFromIndex(const QModelIndex& index);
 

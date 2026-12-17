@@ -76,7 +76,10 @@ namespace hal
         QMenu menu;
 
         if(type == ModuleItem::TreeItemType::Module)
-            ModuleContextMenu::addModuleSubmenu(&menu, id);
+        {
+            QPersistentModelIndex clickedRow(clickedIndex);
+            ModuleContextMenu::addModuleSubmenu(&menu, id, [clickedRow](ModuleTreeClipboard::Format format) { ModuleTreeClipboard::copySubtree(clickedRow, format); });
+        }
         else if(type == ModuleItem::TreeItemType::Gate)
             ModuleContextMenu::addGateSubmenu(&menu, id);
         else if(type == ModuleItem::TreeItemType::Net)

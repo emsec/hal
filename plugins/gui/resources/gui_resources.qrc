@@ -29,6 +29,7 @@
         <file alias="open">icons/0049-folder-open.svg</file>
         <file alias="search">icons/0135-search.svg</file>
         <file alias="switch">icons/0183-switch.svg</file>
+        <file alias="clipboard">icons/0185-clipboard.svg</file>
         <file alias="arrow-up">icons/0307-arrow-up.svg</file>
         <file alias="arrow-right">icons/0309-arrow-right.svg</file>
         <file alias="arrow-down">icons/0311-arrow-down.svg</file>

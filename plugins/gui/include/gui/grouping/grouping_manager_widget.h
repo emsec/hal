@@ -26,6 +26,7 @@
 #pragma once
 
 #include "gui/content_widget/content_widget.h"
+#include "gui/module_context_menu/module_tree_clipboard.h"
 #include "gui/grouping/grouping_table_model.h"
 #include "hal_core/defines.h"
 #include "gui/settings/settings_items/settings_item_keybind.h"
@@ -77,6 +78,8 @@ namespace hal
 
         Q_PROPERTY(QString tableIconPath READ tableIconPath WRITE setTableIconPath)
         Q_PROPERTY(QString tableIconStyle READ tableIconStyle WRITE setTableIconStyle)
+        Q_PROPERTY(QString toClipboardIconPath READ toClipboardIconPath WRITE setToClipboardIconPath)
+        Q_PROPERTY(QString toClipboardIconStyle READ toClipboardIconStyle WRITE setToClipboardIconStyle)
 
     public:
         /**
@@ -122,6 +125,8 @@ namespace hal
 
         QString tableIconPath() const;
         QString tableIconStyle() const;
+        QString toClipboardIconPath() const;
+        QString toClipboardIconStyle() const;
         ///@}
 
         /** @name Q_PROPERTY WRITE Functions
@@ -146,6 +151,8 @@ namespace hal
 
         void setTableIconPath(const QString& path);
         void setTableIconStyle(const QString& style);
+        void setToClipboardIconPath(const QString& path);
+        void setToClipboardIconStyle(const QString& style);
         ///@}
 
         /**
@@ -400,11 +407,31 @@ namespace hal
         QString mTableIconPath;
         QString mTableIconStyle;
 
+        QAction* mToClipboardAction;
+        QString mToClipboardIconPath;
+        QString mToClipboardIconStyle;
+
         QString mDisabledIconStyle;
         GroupingColorSerializer mColorSerializer;
 
         QShortcut* mShortCutDeleteItem;
 
         GroupingTableEntry getCurrentGrouping();
+
+        /**
+         * Copies the content of a grouping to the clipboard, as the same tree the 'Show content' dialog displays.
+         *
+         * @param groupingId - The ID of the grouping.
+         * @param format - The format to copy the tree in.
+         */
+        void contentToClipboard(u32 groupingId, ModuleTreeClipboard::Format format);
+
+        /**
+         * Copies all groupings the table shows to the clipboard, in the order shown and each with its content as the
+         * 'Show content' dialog displays it. The search filter applies.
+         *
+         * @param format - The format to copy the groupings in.
+         */
+        void visibleGroupingsToClipboard(ModuleTreeClipboard::Format format);
     };
 }    // namespace hal

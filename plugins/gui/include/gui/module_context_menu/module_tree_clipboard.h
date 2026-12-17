@@ -1,0 +1,158 @@
+// MIT License
+//
+// Copyright (c) 2019 Ruhr University Bochum, Chair for Embedded Security. All Rights reserved.
+// Copyright (c) 2019 Marc Fyrbiak, Sebastian Wallat, Max Hoffmann ("ORIGINAL AUTHORS"). All rights reserved.
+// Copyright (c) 2021 Max Planck Institute for Security and Privacy. All Rights reserved.
+// Copyright (c) 2021 Jörn Langheinrich, Julian Speith, Nils Albartus, René Walendy, Simon Klix ("ORIGINAL AUTHORS"). All Rights reserved.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+#pragma once
+
+#include "hal_core/defines.h"
+
+#include <QModelIndex>
+#include <QPersistentModelIndex>
+#include <QString>
+#include <functional>
+
+class QAbstractItemModel;
+class QMenu;
+
+namespace hal
+{
+    /**
+     * Copies the tree of modules, gates and nets shown by an item view to the clipboard, as plain text or as HTML.
+     *
+     * The tree is read from the model the view shows, which is a proxy model in most cases, so that the copy has the
+     * rows, the order and the nesting the user sees. A model has to provide the name, the ID and the type of an
+     * element as Qt::DisplayRole of the columns 0, 1 and 2, and the kind of the element (see ModuleItem::TreeItemType)
+     * as ModuleModel::sTreeItemTypeRole of column 0. A row without a valid kind is left out together with all rows
+     * below it.
+     */
+    class ModuleTreeClipboard
+    {
+    public:
+        /**
+         * The formats a tree can be copied in.
+         */
+        enum class Format
+        {
+            Text,
+            Html
+        };
+
+        /**
+         * The part of the model that is copied relative to a given index.
+         */
+        enum class Scope
+        {
+            Subtree,    ///< the row of the index and everything below it
+            Children    ///< everything below the index but not its own row, an invalid index stands for the entire model
+        };
+
+        /**
+         * Formats a tree as plain text, one line per row, with the branches drawn like the `tree` command does. Every
+         * line ends with a line break. Rows at the top level are not indented.
+         *
+         * @param model - The model to read the tree from.
+         * @param index - The index the scope refers to.
+         * @param scope - The part of the model to format.
+         * @returns the formatted tree, an empty string if there is no row to format.
+         */
+        static QString toText(const QAbstractItemModel* model, const QModelIndex& index, Scope scope);
+
+        /**
+         * Formats a tree as HTML fragment of nested lists. The outermost list has the class `hal-module-tree`, every
+         * list item has the kind of its element as class (`module`, `gate` or `net`). Names and types are escaped.
+         *
+         * @param model - The model to read the tree from.
+         * @param index - The index the scope refers to.
+         * @param scope - The part of the model to format.
+         * @returns the formatted tree, an empty string if there is no row to format.
+         */
+        static QString toHtml(const QAbstractItemModel* model, const QModelIndex& index, Scope scope);
+
+        /**
+         * Formats a tree in the given format, see toText() and toHtml().
+         *
+         * @param model - The model to read the tree from.
+         * @param index - The index the scope refers to.
+         * @param scope - The part of the model to format.
+         * @param format - The format of the result.
+         * @returns the formatted tree, an empty string if there is no row to format.
+         */
+        static QString toString(const QAbstractItemModel* model, const QModelIndex& index, Scope scope, Format format);
+
+        /**
+         * Formats a single grouping in the given format, the grouping itself as a row, e.g., `grouping inputs (id 1)`,
+         * with the tree of its content below it. The content is read while the function runs only, so that the caller
+         * can fill the same model with the next grouping afterwards.
+         *
+         * As plain text the grouping is a row at the top level, see toText(). As HTML it is a list item with the class
+         * `grouping` that has the lists of its content nested into it, see toHtml(). The items of all groupings have
+         * to be concatenated and passed to wrapGroupings() to get a complete fragment.
+         *
+         * @param id - The ID of the grouping.
+         * @param name - The name of the grouping.
+         * @param content - The model that holds the content of the grouping at its top level, as the 'Show content'
+         *                  dialog of the Groupings widget displays it. A `nullptr` stands for no content.
+         * @param format - The format of the result.
+         * @returns the formatted grouping.
+         */
+        static QString groupingToString(u32 id, const QString& name, const QAbstractItemModel* content, Format format);
+
+        /**
+         * Completes the concatenated results of groupingToString(). HTML items are enclosed by the outermost list
+         * with the class `hal-module-tree`, plain text is complete as it is.
+         *
+         * @param groupings - The formatted groupings in the order they are shown.
+         * @param format - The format the groupings have been formatted in.
+         * @returns the formatted groupings, an empty string if there is no grouping.
+         */
+        static QString wrapGroupings(const QString& groupings, Format format);
+
+        /**
+         * Puts a formatted tree on the clipboard. HTML is offered to other applications both as HTML and as plain
+         * text that holds the markup. An empty tree leaves the clipboard as it is.
+         *
+         * @param content - The formatted tree as returned by toText() or toHtml().
+         * @param format - The format of the content.
+         */
+        static void copyToClipboard(const QString& content, Format format);
+
+        /**
+         * Copies the row of an index and everything below it to the clipboard, as a right-click on a module does.
+         * Nothing is copied if the index has become invalid in the meantime.
+         *
+         * @param index - The index of the row, in the model the view shows.
+         * @param format - The format to copy the tree in.
+         */
+        static void copySubtree(const QPersistentModelIndex& index, Format format);
+
+        /**
+         * Adds one entry per format to a menu, labeled with what is copied and the format, e.g., `Module tree as text`.
+         *
+         * @param menu - The menu to add the entries to.
+         * @param subject - What is copied, put in front of the format in the label.
+         * @param callback - Called with the format of the entry the user has chosen.
+         */
+        static void addFormatActions(QMenu* menu, const QString& subject, const std::function<void(Format)>& callback);
+    };
+}    // namespace hal
