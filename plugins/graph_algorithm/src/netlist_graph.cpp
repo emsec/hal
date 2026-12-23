@@ -569,6 +569,7 @@ namespace hal
 
                 if (!g)
                 {
+                    igraph_vector_int_destroy(&out);
                     return ERR("gate at index " + std::to_string(i) + " is a nullptr");
                 }
 
@@ -578,6 +579,7 @@ namespace hal
                 }
                 else
                 {
+                    igraph_vector_int_destroy(&out);
                     return ERR("no node for gate '" + g->get_name() + "' with ID " + std::to_string(g->get_id()) + " exists in graph for netlist with ID " + std::to_string(m_nl->get_id()));
                 }
             }
@@ -599,6 +601,7 @@ namespace hal
 
                 if (!g)
                 {
+                    igraph_vector_int_destroy(&out);
                     return ERR("gate at index " + std::to_string(i) + " is a nullptr");
                 }
 
@@ -608,6 +611,7 @@ namespace hal
                 }
                 else
                 {
+                    igraph_vector_int_destroy(&out);
                     return ERR("no node for gate '" + g->get_name() + "' with ID " + std::to_string(g->get_id()) + " exists in graph for netlist with ID " + std::to_string(m_nl->get_id()));
                 }
 
@@ -760,6 +764,8 @@ namespace hal
                 e_vec[i] = std::make_pair(src_vertex, dst_vertex);
             }
 
+            igraph_vector_int_destroy(&edges);
+
             return OK(e_vec);
         }
 
@@ -811,6 +817,8 @@ namespace hal
                 e_vec[i] = std::make_pair(src_gate, dst_gate);
             }
 
+            igraph_vector_int_destroy(&edges);
+
             return OK(e_vec);
         }
 
@@ -854,6 +862,8 @@ namespace hal
                 return ERR(igraph_strerror(res));
             }
 
+            igraph_vector_int_destroy(&e_vec);
+
             return OK({});
         }
 
@@ -890,6 +900,8 @@ namespace hal
                 igraph_vector_int_destroy(&e_vec);
                 return ERR(igraph_strerror(err));
             }
+
+            igraph_vector_int_destroy(&e_vec);
 
             return OK({});
         }
@@ -944,6 +956,8 @@ namespace hal
                 igraph_vector_int_destroy(&e_vec);
                 return ERR(igraph_strerror(err));
             }
+
+            igraph_vector_int_destroy(&e_vec);
 
             return OK({});
         }
