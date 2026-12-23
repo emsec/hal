@@ -184,6 +184,7 @@ All notable changes to this project will be documented in this file.
       * fixed `SBoxDatabase::lookup` never terminating for an 8-bit S-box that is not contained in the database, as it counted the constant it adds to the outputs in a `u8`, which never reaches 256
       * fixed `SBoxDatabase::store` reporting a failure although it had written the database, and made it report one if the file cannot be opened
       * fixed `hawkeye.DetectionConfiguration` and `hawkeye.SBoxDatabase` leaking every instance created from Python, `SBoxDatabase.from_file` leaked 25 KB per call
+      * fixed `CipherCandidate::detect` giving every configuration after a `CHECK_FF` configuration a graph without edges, so that these configurations found no candidates: the `CHECK_FF` configuration moved the flip-flop successors that all configurations filter out of the shared map
   * simulation
     * added selecting the nets of the waveforms selected in the waveform viewer in the graph view as well
     * changed adding waveforms, through `Add waveform net` in the toolbar or on the result page of the simulation wizard, to group the waveforms of each pin group the added nets belong to once all nets of the group are shown ungrouped; before, nets added after the simulation always showed up as single waveforms
@@ -223,6 +224,10 @@ All notable changes to this project will be documented in this file.
     * made `NetlistGraph` non-copyable, as the implicitly generated copy shared the igraph internals between two objects that both freed them
     * fixed `NetlistGraph` never being freed by Python, as its factories hand over ownership but it was bound with a non-owning holder; every graph built from a netlist leaked
     * added Python bindings for `NetlistGraph::from_gates`, `is_shadow_vertex` and `get_all_vertices_from_gate`
+    * fixed `NetlistGraph::get_edges`, `get_edges_in_netlist` and the three `add_edges` overloads never freeing the igraph vector they fill with the edges, which leaked 16 bytes per edge on every call, and `get_vertices_from_gates_igraph` not freeing its vector when it fails
+    * added the first tests of the graph algorithm plugin (`runTest-graph_algorithm`), which cover the edge functions, `get_vertices_from_gates_igraph` and `copy` of `NetlistGraph`
+    * fixed `NetlistGraph::get_edges_in_netlist` returning a pair of `nullptr` for every edge at a dummy vertex; it now leaves these edges out and, instead of a warning per edge, logs one debug message per call that leaves edges out. A vertex that is missing from the map of vertices to gates now gives an error instead of a pair of uninitialized pointers
+    * fixed `NetlistGraph::copy` dropping the shadow vertices of a graph built by `from_gates` with split gates, so that `is_shadow_vertex` and `get_all_vertices_from_gate` did not report them on the copy
   * FSM solver
     * changed the API of `solve_fsm` into a single function that is set up through a `Configuration` object, which also selects between the SMT and the brute force approach
     * changed `solve_fsm` to report the value of each configured output of the FSM in each state, annotating the states of the DOT graph with it

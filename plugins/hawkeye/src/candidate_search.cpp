@@ -384,11 +384,8 @@ namespace hal
                 std::map<Gate*, std::set<Gate*>> filtered_map;
                 if (config.control == DetectionConfiguration::Control::CHECK_FF)
                 {
-                    filtered_map = std::move(ff_map);
-                    if (const auto edge_res = tmp_graph->add_edges(ff_map); edge_res.is_error())
-                    {
-                        return ERR(edge_res.get_error());
-                    }
+                    // copied, as every later configuration filters ff_map again
+                    filtered_map = ff_map;
                 }
                 else if (config.control == DetectionConfiguration::Control::CHECK_TYPE)
                 {

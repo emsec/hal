@@ -522,6 +522,8 @@ namespace hal
             R"(
             Get the edges between gates in the netlist corresponding to the netlist graph.
 
+            Edges at a dummy vertex are left out, as a dummy vertex has no gate, so the result lists the edges of ``get_edges`` in the same order without those at a dummy vertex.
+
             :returns: A list of edges on success, ``None`` otherwise.
             :rtype: list[tuple(hal_py.Gate,hal_py.Gate)] or None
         )");
