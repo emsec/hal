@@ -224,6 +224,8 @@ All notable changes to this project will be documented in this file.
     * fixed `NetlistGraph` never being freed by Python, as its factories hand over ownership but it was bound with a non-owning holder; every graph built from a netlist leaked
     * added Python bindings for `NetlistGraph::from_gates`, `is_shadow_vertex` and `get_all_vertices_from_gate`
     * fixed `NetlistGraph::get_edges`, `get_edges_in_netlist` and the three `add_edges` overloads never freeing the igraph vector they fill with the edges, which leaked 16 bytes per edge on every call, and `get_vertices_from_gates_igraph` not freeing its vector when it fails
+    * added the first tests of the graph algorithm plugin (`runTest-graph_algorithm`), which cover the edge functions and `get_vertices_from_gates_igraph` of `NetlistGraph`
+    * fixed `NetlistGraph::get_edges_in_netlist` returning a pair of `nullptr` for every edge at a dummy vertex; it now leaves these edges out and, instead of a warning per edge, logs one debug message per call that leaves edges out. A vertex that is missing from the map of vertices to gates now gives an error instead of a pair of uninitialized pointers
   * FSM solver
     * changed the API of `solve_fsm` into a single function that is set up through a `Configuration` object, which also selects between the SMT and the brute force approach
     * changed `solve_fsm` to report the value of each configured output of the FSM in each state, annotating the states of the DOT graph with it

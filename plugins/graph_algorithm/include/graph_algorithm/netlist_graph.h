@@ -338,6 +338,9 @@ namespace hal
             /**
              * @brief Get the edges between gates in the netlist corresponding to the netlist graph.
              * 
+             * Edges at a dummy vertex are left out, as a dummy vertex has no gate, so the result lists the edges of
+             * `get_edges` in the same order without those at a dummy vertex.
+             * 
              * @returns A vector of edges on success, an error otherwise.
              */
             Result<std::vector<std::pair<Gate*, Gate*>>> get_edges_in_netlist() const;

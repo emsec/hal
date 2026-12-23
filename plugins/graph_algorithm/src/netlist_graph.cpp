@@ -785,39 +785,41 @@ namespace hal
                 return ERR(igraph_strerror(res));
             }
 
-            std::vector<std::pair<Gate*, Gate*>> e_vec(ecount);
+            std::vector<std::pair<Gate*, Gate*>> e_vec;
+            e_vec.reserve(ecount);
+            u32 num_dummy_edges = 0;
             for (u32 i = 0; i < ecount; i++)
             {
                 const u32 src_vertex = (u32)VECTOR(edges)[2 * i];
                 const u32 dst_vertex = (u32)VECTOR(edges)[2 * i + 1];
-                Gate *src_gate, *dst_gate;
 
-                if (const auto it = m_nodes_to_gates.find(src_vertex); it != m_nodes_to_gates.end())
+                // every vertex created by the factories is in m_nodes_to_gates, but the constructor taking an igraph
+                // graph and get_graph() allow vertices without an entry
+                const auto src_it = m_nodes_to_gates.find(src_vertex);
+                const auto dst_it = m_nodes_to_gates.find(dst_vertex);
+                if (src_it == m_nodes_to_gates.end() || dst_it == m_nodes_to_gates.end())
                 {
-                    src_gate = it->second;
-                    if (src_gate == nullptr)
-                    {
-                        log_warning("graph_algorithm",
-                                    "ignored edge (" + std::to_string(src_vertex) + "," + std::to_string(dst_vertex) + ") at dummy source vertex '" + std::to_string(src_vertex) + "'");
-                        continue;
-                    }
+                    const u32 vertex = (src_it == m_nodes_to_gates.end()) ? src_vertex : dst_vertex;
+                    igraph_vector_int_destroy(&edges);
+                    return ERR("no gate for vertex " + std::to_string(vertex) + " exists in netlist with ID " + std::to_string(m_nl->get_id()));
                 }
 
-                if (const auto it = m_nodes_to_gates.find(dst_vertex); it != m_nodes_to_gates.end())
+                // a dummy vertex stands for the missing source or destination of a net and has no gate
+                if (src_it->second == nullptr || dst_it->second == nullptr)
                 {
-                    dst_gate = it->second;
-                    if (dst_gate == nullptr)
-                    {
-                        log_warning("graph_algorithm",
-                                    "ignored edge (" + std::to_string(src_vertex) + "," + std::to_string(dst_vertex) + ") at dummy destination vertex '" + std::to_string(dst_vertex) + "'");
-                        continue;
-                    }
+                    num_dummy_edges++;
+                    continue;
                 }
 
-                e_vec[i] = std::make_pair(src_gate, dst_gate);
+                e_vec.push_back(std::make_pair(src_it->second, dst_it->second));
             }
 
             igraph_vector_int_destroy(&edges);
+
+            if (num_dummy_edges > 0)
+            {
+                log_debug("graph_algorithm", "left out {} of {} edges as they are at a dummy vertex", num_dummy_edges, ecount);
+            }
 
             return OK(e_vec);
         }
