@@ -289,4 +289,66 @@ namespace hal
         }
         TEST_END
     }
+
+    /**
+     * In a ring of two inverters a and b, from_gates with b split gives b a shadow vertex that carries the edge from a.
+     * copy() keeps that shadow vertex: the copy has the same vertices, shadow flags, vertices per gate, gates per vertex
+     * and edges as the original, and adding an edge to the copy leaves the original unchanged.
+     *
+     * Functions: from_gates, copy, is_shadow_vertex, get_all_vertices_from_gate, get_gate_from_vertex, get_edges, add_edges
+     */
+    TEST_F(NetlistGraphTest, check_copy_keeps_shadow_vertices)
+    {
+        TEST_START
+        {
+            std::unique_ptr<Netlist> nl = test_utils::create_empty_netlist();
+            ASSERT_NE(nl, nullptr);
+            const GateLibrary* gl = nl->get_gate_library();
+
+            Gate* a = nl->create_gate(gl->get_gate_type_by_name("INV"), "a");
+            Gate* b = nl->create_gate(gl->get_gate_type_by_name("INV"), "b");
+            test_utils::connect(nl.get(), a, "O", b, "I");
+            test_utils::connect(nl.get(), b, "O", a, "I");
+
+            auto res = NetlistGraph::from_gates({a, b}, {b});
+            ASSERT_TRUE(res.is_ok());
+            const std::unique_ptr<NetlistGraph> graph = res.get();
+
+            ASSERT_EQ(graph->get_num_vertices(), 3u);
+            const auto b_vertices = graph->get_all_vertices_from_gate(b);
+            ASSERT_TRUE(b_vertices.is_ok());
+            ASSERT_EQ(b_vertices.get().size(), 2u);
+            const u32 b_shadow = b_vertices.get().at(1);
+            EXPECT_TRUE(graph->is_shadow_vertex(b_shadow));
+
+            auto copy_res = graph->copy();
+            ASSERT_TRUE(copy_res.is_ok());
+            const std::unique_ptr<NetlistGraph> copy = copy_res.get();
+
+            ASSERT_EQ(copy->get_num_vertices(), graph->get_num_vertices());
+            for (u32 v = 0; v < graph->get_num_vertices(); v++)
+            {
+                EXPECT_EQ(copy->is_shadow_vertex(v), graph->is_shadow_vertex(v));
+
+                const auto gate      = graph->get_gate_from_vertex(v);
+                const auto copy_gate = copy->get_gate_from_vertex(v);
+                ASSERT_TRUE(gate.is_ok());
+                ASSERT_TRUE(copy_gate.is_ok());
+                EXPECT_EQ(copy_gate.get(), gate.get());
+            }
+            for (Gate* g : {a, b})
+            {
+                const auto vertices      = graph->get_all_vertices_from_gate(g);
+                const auto copy_vertices = copy->get_all_vertices_from_gate(g);
+                ASSERT_TRUE(vertices.is_ok());
+                ASSERT_TRUE(copy_vertices.is_ok());
+                EXPECT_EQ(copy_vertices.get(), vertices.get());
+            }
+            EXPECT_EQ(sorted(copy->get_edges().get()), sorted(graph->get_edges().get()));
+
+            ASSERT_TRUE(copy->add_edges(std::vector<std::pair<u32, u32>>{{b_shadow, 0}}).is_ok());
+            EXPECT_EQ(copy->get_num_edges(), graph->get_num_edges() + 1);
+        }
+        TEST_END
+    }
 }    // namespace hal

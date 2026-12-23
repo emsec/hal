@@ -335,10 +335,11 @@ namespace hal
                 return ERR(igraph_strerror(res));
             }
 
-            graph->m_graph_initialized = true;
-            graph->m_graph_ptr         = &(graph->m_graph);
-            graph->m_gates_to_nodes    = this->m_gates_to_nodes;
-            graph->m_nodes_to_gates    = this->m_nodes_to_gates;
+            graph->m_graph_initialized     = true;
+            graph->m_graph_ptr             = &(graph->m_graph);
+            graph->m_gates_to_nodes        = this->m_gates_to_nodes;
+            graph->m_nodes_to_gates        = this->m_nodes_to_gates;
+            graph->m_shadow_nodes_to_nodes = this->m_shadow_nodes_to_nodes;
 
             return OK(std::move(graph));
         }
