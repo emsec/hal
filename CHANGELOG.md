@@ -184,6 +184,7 @@ All notable changes to this project will be documented in this file.
       * fixed `SBoxDatabase::lookup` never terminating for an 8-bit S-box that is not contained in the database, as it counted the constant it adds to the outputs in a `u8`, which never reaches 256
       * fixed `SBoxDatabase::store` reporting a failure although it had written the database, and made it report one if the file cannot be opened
       * fixed `hawkeye.DetectionConfiguration` and `hawkeye.SBoxDatabase` leaking every instance created from Python, `SBoxDatabase.from_file` leaked 25 KB per call
+      * fixed `CipherCandidate::detect` giving every configuration after a `CHECK_FF` configuration a graph without edges, so that these configurations found no candidates: the `CHECK_FF` configuration moved the flip-flop successors that all configurations filter out of the shared map
   * simulation
     * added selecting the nets of the waveforms selected in the waveform viewer in the graph view as well
     * changed adding waveforms, through `Add waveform net` in the toolbar or on the result page of the simulation wizard, to group the waveforms of each pin group the added nets belong to once all nets of the group are shown ungrouped; before, nets added after the simulation always showed up as single waveforms
